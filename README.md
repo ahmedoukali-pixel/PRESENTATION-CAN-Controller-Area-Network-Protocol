@@ -1,97 +1,201 @@
 # CAN Bus — Interactive Technical Encyclopedia
 
-<p align="center">
-  <strong>A 60-Slide Interactive Bilingual Learning Experience</strong>
-  <br/>
-  Arabic 🇩🇿 | English 🌐
-</p>
+\<p align="center">
+&#x20; \<strong>Understanding Controller Area Network Through Interactive Learning and Hardware\</strong>
+&#x20; \<br>
+&#x20; Arabic 🇩🇿 | English 🌍
+\</p>
 
-<p align="center">
-  <a href="https://ahmedoukali-pixel.github.io/PRESENTATION-CAN-Controller-Area-Network-Protocol/">🚀 Live Demo</a>
-  |
-  <a href="https://github.com/ahmedoukali-pixel/PRESENTATION-CAN-Controller-Area-Network-Protocol">📂 Repository</a>
-</p>
+\<p align="center">
+&#x20; \<a href="[https://ahmedoukali-pixel.github.io/PRESENTATION-CAN-Controller-Area-Network-Protocol/](https://ahmedoukali-pixel.github.io/PRESENTATION-CAN-Controller-Area-Network-Protocol/)">
+&#x20;   🚀 LIVE INTERACTIVE PRESENTATION
+&#x20; \</a>
+\</p>
 
 ---
 
-## Overview
+## 1. Project Overview
 
-An interactive technical encyclopedia dedicated to the **Controller Area Network (CAN Bus)** communication protocol.
+This project is an interactive technical learning resource dedicated to the **Controller Area Network (CAN Bus)** protocol.
 
-This project presents CAN Bus concepts through 60 structured slides, combining technical explanations with an interactive bilingual presentation experience.
+It combines a 60-slide bilingual technical presentation with hardware-oriented documentation using Arduino UNO and an MCP2515-based CAN interface module.
 
-Designed for electronics engineers, embedded systems developers, engineering students, and anyone interested in automotive and industrial communication systems.
+The objective is to connect theoretical communication concepts with practical embedded systems implementation.
 
-## Key Features
+## 2. Hardware Components
 
-- **60 Technical Slides** — Structured educational content.
-- **Bilingual Interface** — Arabic and English.
-- **Interactive Navigation** — Navigate between slides.
-- **Fullscreen Mode** — Immersive presentation experience.
-- **Keyboard Controls** — Keyboard-based navigation.
-- **Touch Interaction** — Mobile-friendly touch navigation.
-- **Landscape Experience** — Optimized for horizontal viewing.
-- **Responsive Interface** — Designed for different screen sizes.
+### 2.1 Arduino UNO R3
 
-## Live Demo
 
-🌐 **[Explore the Interactive Presentation](https://ahmedoukali-pixel.github.io/PRESENTATION-CAN-Controller-Area-Network-Protocol/)**
 
-## Technologies
+The Arduino UNO R3 is a microcontroller development board based on the ATmega328P.
 
-| Technology | Purpose |
-|---|---|
-| HTML5 | Presentation structure |
-| CSS3 | Visual design and layout |
-| JavaScript | Interactive functionality |
-| GitHub Pages | Free web hosting |
+**Main specifications:**
 
-## Getting Started
+| Parameter         | Specification  |
+| ----------------- | -------------- |
+| Microcontroller   | ATmega328P     |
+| Clock frequency   | 16 MHz         |
+| Operating voltage | 5V             |
+| Digital I/O       | 14 pins        |
+| PWM outputs       | 6              |
+| Analog inputs     | 6              |
+| Flash memory      | 32 KB          |
+| Communication     | UART, SPI, I2C |
 
-You can explore the presentation directly through GitHub Pages.
+### 2.2 MCP2515 CAN Interface Module
 
-To run it locally:
 
-1. Clone the repository:
 
-   ```bash
-   git clone https://github.com/ahmedoukali-pixel/PRESENTATION-CAN-Controller-Area-Network-Protocol.git
-   ```
+The photographed board appears to be an MCP2515-based CAN interface module.
 
-2. Open the project directory:
+The MCP2515 is a standalone CAN controller communicating with the Arduino through SPI.
 
-   ```bash
-   cd PRESENTATION-CAN-Controller-Area-Network-Protocol
-   ```
+The CAN transceiver converts the controller's logic-level signals into the differential CAN bus signals.
 
-3. Open `index.html` in your web browser.
+**Visible module interfaces:**
 
-No backend or installation is required for the current presentation.
+| Pin  | Function         |
+| ---- | ---------------- |
+| VCC  | Module power     |
+| GND  | Ground           |
+| CS   | SPI Chip Select  |
+| SO   | SPI MISO         |
+| SI   | SPI MOSI         |
+| SCK  | SPI Clock        |
+| INT  | Interrupt output |
+| CANH | CAN High         |
+| CANL | CAN Low          |
 
-## Project Structure
+The exact transceiver model should be confirmed from its IC marking.
+
+## 3. Arduino UNO – MCP2515 Wiring
+
+Typical SPI connections for Arduino UNO:
+
+| MCP2515 Module | Arduino UNO  |
+| -------------- | ------------ |
+| VCC            | 5V\*         |
+| GND            | GND          |
+| CS             | D10          |
+| SO             | D12 (MISO)   |
+| SI             | D11 (MOSI)   |
+| SCK            | D13 (SCK)    |
+| INT            | D2           |
+| CANH           | CAN Bus High |
+| CANL           | CAN Bus Low  |
+
+\*Verify the module's power requirements before connecting it.
+
+**Important:** CANH and CANL connect to the CAN network, not directly to Arduino GPIO pins.
+
+## 4. How CAN Communication Works
+
+The communication architecture can be represented as:
 
 ```text
-.
-├── index.html
-└── README.md
+Arduino UNO
+    |
+    | SPI
+    |
+    v
+MCP2515 CAN Controller
+    |
+    v
+CAN Transceiver
+    |
+    | Differential Signaling
+    |
+    +-------- CANH
+    |
+    +-------- CANL
+             |
+             v
+        CAN Network
+             |
+       Other CAN Nodes
 ```
 
-## Author
+### Main communication stages
+
+1. The Arduino generates a CAN message.
+2. The message is transferred to the MCP2515 through SPI.
+3. The MCP2515 handles CAN protocol functions.
+4. The transceiver converts the signals to the physical CAN bus.
+5. Other nodes receive and process the transmitted message.
+
+## 5. Understanding CAN Frames
+
+A CAN frame contains several important fields:
+
+- Start of Frame (SOF)
+- Arbitration Field
+- Control Field
+- Data Field
+- CRC Field
+- Acknowledgment Field (ACK)
+- End of Frame (EOF)
+
+CAN supports priority-based arbitration, message identification, error detection, and multi-node communication.
+
+## 6. Important Engineering Concepts
+
+- CAN 2.0A Standard Frames
+- CAN 2.0B Extended Frames
+- Message Identifiers
+- Bit Timing and Synchronization
+- Arbitration
+- Differential Signaling
+- Bus Termination
+- Error Detection
+- SPI Communication
+- Interrupt Handling
+
+## 7. Applications
+
+- Automotive Electronics
+- Industrial Automation
+- Robotics
+- Embedded Control Systems
+- Distributed Sensor Networks
+- Agricultural Automation
+
+## 8. Interactive Presentation
+
+Explore the complete bilingual technical presentation:
+
+[**Launch CAN Bus Interactive Encyclopedia**](https://ahmedoukali-pixel.github.io/PRESENTATION-CAN-Controller-Area-Network-Protocol/)
+
+Features:
+
+- 60 technical slides
+- Arabic and English
+- Interactive navigation
+- Fullscreen presentation
+- Keyboard and touch navigation
+
+## 9. Technologies
+
+| Technology    | Application               |
+| ------------- | ------------------------- |
+| HTML5         | Presentation structure    |
+| CSS3          | Interface design          |
+| JavaScript    | Interactive functionality |
+| Arduino C/C++ | Embedded programming      |
+| SPI           | Controller communication  |
+| MCP2515       | CAN protocol controller   |
+| CAN           | Distributed communication |
+
+## 10. Author
 
 **Ahmed Oukali**
 
 Embedded Systems & Electronics Engineering
 
-- GitHub: [@ahmedoukali-pixel](https://github.com/ahmedoukali-pixel)
-- Portfolio: [Personal Portfolio](https://ahmedoukali-pixel.github.io/Portfolio1/)
-- LinkedIn: [Ahmed Oukali](https://www.linkedin.com/in/oukali-ahmed/)
-
-## Purpose
-
-This project aims to make CAN Bus knowledge more accessible through an interactive, bilingual, and structured technical learning experience.
+- GitHub: [https://github.com/ahmedoukali-pixel](https://github.com/ahmedoukali-pixel)
+- LinkedIn: [https://www.linkedin.com/in/oukali-ahmed/](https://www.linkedin.com/in/oukali-ahmed/)
+- Portfolio: [https://ahmedoukali-pixel.github.io/Portfolio1/](https://ahmedoukali-pixel.github.io/Portfolio1/)
 
 ---
 
-<p align="center">
-  <strong>Built with curiosity and passion for Embedded Systems & Electronics.</strong>
-</p>
+\<p align="center">   \<strong>Learn • Understand • Build • Innovate\</strong>   \<br>   Embedded Systems & Electronics \</p>
