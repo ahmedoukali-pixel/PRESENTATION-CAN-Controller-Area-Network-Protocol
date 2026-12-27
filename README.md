@@ -1,213 +1,284 @@
 # CAN Bus | Interactive Technical Encyclopedia
 
-**A Practical Learning Resource for Embedded Systems, Electronics & Automotive Communication**
+<p align="center">
+  <strong>CONTROLLER AREA NETWORK</strong>
+  <br/>
+  An Interactive Engineering & Embedded Systems Learning Project
+  <br/><br/>
+  Arabic 🇩🇿 · English 🌍
+</p>
 
-[![Presentation](https://img.shields.io/badge/Interactive%20Presentation-Live-00BFA6?style=for-the-badge&logo=github)](https://ahmedoukali-pixel.github.io/PRESENTATION-CAN-Controller-Area-Network-Protocol/)
-[![Slides](https://img.shields.io/badge/Slides-60-2563EB?style=for-the-badge)](https://ahmedoukali-pixel.github.io/PRESENTATION-CAN-Controller-Area-Network-Protocol/)
-[![Languages](https://img.shields.io/badge/Languages-Arabic%20%7C%20English-7C3AED?style=for-the-badge)](https://ahmedoukali-pixel.github.io/PRESENTATION-CAN-Controller-Area-Network-Protocol/)
+<p align="center">
+  <a href="https://ahmedoukali-pixel.github.io/PRESENTATION-CAN-Controller-Area-Network-Protocol/">
+    <img src="https://img.shields.io/badge/EXPLORE-LIVE%20PRESENTATION-00A896?style=for-the-badge&logo=github" alt="Live Presentation"/>
+  </a>
+  <a href="https://github.com/ahmedoukali-pixel/PRESENTATION-CAN-Controller-Area-Network-Protocol">
+    <img src="https://img.shields.io/badge/PROJECT-REPOSITORY-181717?style=for-the-badge&logo=github" alt="Repository"/>
+  </a>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Slides-60-blue?style=flat-square"/>
+  <img src="https://img.shields.io/badge/Languages-Arabic%20%7C%20English-purple?style=flat-square"/>
+  <img src="https://img.shields.io/badge/Platform-GitHub%20Pages-success?style=flat-square"/>
+  <img src="https://img.shields.io/badge/Domain-Embedded%20Systems-orange?style=flat-square"/>
+</p>
 
 ---
 
-## Project Overview
+## 01. Introduction
 
-The **CAN (Controller Area Network) Interactive Technical Encyclopedia** is an educational engineering project designed to explain CAN communication through structured technical content, interactive presentation, and practical hardware documentation.
+The **Controller Area Network (CAN Bus)** is a robust serial communication protocol widely used in automotive electronics, industrial automation, robotics, and distributed embedded systems.
 
-The project combines:
+This project provides an interactive technical learning environment dedicated to understanding CAN communication, from fundamental concepts to hardware-oriented implementation.
 
-- A 60-slide interactive bilingual presentation.
-- Embedded systems hardware documentation.
-- Arduino UNO and CAN interface exploration.
-- SPI communication and CAN architecture.
-- Practical connection references and engineering explanations.
+It combines a bilingual technical presentation with practical hardware documentation, connecting communication theory, microcontroller interfaces, and physical-layer concepts.
 
-**Primary objective:** Bridge the gap between theoretical communication protocols and practical embedded systems engineering.
+### Project Objectives
 
-## Interactive Presentation
+- Understand CAN Bus architecture and communication principles.
+- Explore CAN frame structures and message identification.
+- Study arbitration, synchronization, and error handling.
+- Understand the relationship between CAN controllers and transceivers.
+- Explore SPI communication between microcontrollers and external CAN controllers.
+- Connect theoretical knowledge with practical embedded hardware.
 
-Explore the complete presentation:
+---
 
-**[OPEN THE LIVE PRESENTATION →](https://ahmedoukali-pixel.github.io/PRESENTATION-CAN-Controller-Area-Network-Protocol/)**
+## 02. Interactive Technical Presentation
+
+<p align="center">
+  <a href="https://ahmedoukali-pixel.github.io/PRESENTATION-CAN-Controller-Area-Network-Protocol/">
+    <img src="https://img.shields.io/badge/OPEN%20INTERACTIVE%20PRESENTATION-Launch%20Now-2563EB?style=for-the-badge" alt="Launch Presentation"/>
+  </a>
+</p>
+
+The project includes a 60-slide interactive presentation covering CAN Bus concepts in Arabic and English.
+
+### Presentation Features
 
 | Feature | Description |
 |---|---|
-| Content | 60 structured slides |
+| Technical Content | 60 structured slides |
 | Languages | Arabic and English |
 | Navigation | Interactive slide navigation |
 | Display | Fullscreen presentation |
-| Input | Keyboard and touch interaction |
-| Platform | Web browser |
+| Interaction | Keyboard and touch controls |
+| Accessibility | Browser-based access |
+| Hosting | GitHub Pages |
+
+**[Launch the presentation →](https://ahmedoukali-pixel.github.io/PRESENTATION-CAN-Controller-Area-Network-Protocol/)**
 
 ---
 
-## Hardware Platform
+## 03. Hardware Architecture
 
-### 01 — Arduino UNO R3
+The practical hardware section explores the relationship between a microcontroller, an external CAN controller, and the physical CAN network.
 
-![Arduino UNO R3](assets/images/arduino-uno-r3.jpg)
+### 3.1 Arduino UNO R3
 
-The Arduino UNO R3 is an open-source microcontroller development board based on the ATmega328P.
+<p align="center">
+  <img src="https://upload.wikimedia.org/wikipedia/commons/1/12/Arduino_uno_r3.jpg" alt="Arduino UNO R3 Development Board" width="480"/>
+</p>
 
-It provides the processing platform for experimenting with SPI communication and external CAN controller modules.
+The Arduino UNO R3 is a microcontroller development board based on the ATmega328P.
 
-**Technical specifications**
+It can be used as an experimental platform for studying SPI communication and interfacing with external CAN controller modules.
 
-| Parameter | Value |
+**Technical Specifications**
+
+| Parameter | Specification |
 |---|---|
 | Microcontroller | ATmega328P |
-| Operating voltage | 5 V |
-| Clock frequency | 16 MHz |
-| Digital I/O | 14 |
-| PWM outputs | 6 |
-| Analog inputs | 6 |
-| Flash memory | 32 KB |
+| Operating Voltage | 5V |
+| Clock Speed | 16 MHz |
+| Digital I/O Pins | 14 |
+| PWM Outputs | 6 |
+| Analog Inputs | 6 |
+| Flash Memory | 32 KB |
 | SRAM | 2 KB |
 | EEPROM | 1 KB |
 | Communication | UART, SPI, I²C |
 
-Reference: [Arduino UNO R3 Official Documentation](https://store.arduino.cc/products/arduino-uno-rev3)
+Reference: [Arduino UNO R3 Official Documentation](https://docs.arduino.cc/hardware/uno-rev3/)
 
-### 02 — CAN Interface Hardware
+### 3.2 CAN Interface Module
 
-![CAN Interface Module - Actual Hardware](assets/images/can-module-front.jpg)
+<p align="center">
+  <img src="https://robocraze.com/cdn/shop/products/mcp_1000x.jpg?v=1743774979" alt="MCP2515 CAN Interface Module" width="420"/>
+</p>
 
-**Hardware inspection**
+The project explores an SPI-based CAN interface module similar to the MCP2515-based hardware architecture.
 
-The photographed module provides an SPI-style microcontroller interface and a two-terminal CAN bus connection.
+A typical implementation consists of two main functional components:
 
-Visible interface labels:
+**CAN Controller**
 
-| Board marking | Interface function |
-|---|---|
-| VCC | Module power input |
-| GND | Ground |
-| CS | Chip Select |
-| SO | Serial Data Output |
-| SI | Serial Data Input |
-| SCK | Serial Clock |
-| INT | Interrupt output |
-| CANH | CAN High |
-| CANL | CAN Low |
+The MCP2515 is an independent CAN controller that communicates with the microcontroller through SPI.
 
-The board resembles an SPI-based CAN controller module. However, the exact controller and transceiver part numbers require confirmation from their IC markings.
+Its responsibilities include:
+- CAN frame transmission and reception.
+- Message filtering and acceptance masks.
+- Message buffering.
+- Arbitration and error management.
 
-**Engineering note:** MCP2515 is discussed as a reference CAN controller architecture, not as a verified identification of the photographed IC.
+**CAN Transceiver**
+
+The transceiver provides the electrical interface between the controller's logic signals and the differential CAN bus.
+
+It handles:
+- CANH and CANL signaling.
+- Differential transmission and reception.
+- Physical-layer electrical interfacing.
+
+*Hardware identification note: The exact IC models on the photographed module must be confirmed from their component markings. MCP2515 is used here as a reference architecture, not as a confirmed identification of every component.*
 
 ---
 
-## Communication Architecture
+## 04. System Communication Architecture
 
-The following diagram illustrates the functional architecture of an SPI-based CAN interface.
+The following architecture illustrates a typical microcontroller-to-CAN-network implementation.
 
 ```text
-+---------------------------+
-|       Arduino UNO         |
-|       ATmega328P          |
-+-------------+-------------+
-              |
-              | SPI
-              |
-       +------+------+
-       |             |
-       | CS / SCK    |
-       | MOSI / MISO |
-       |             |
-+------+-------------+------+
-|     CAN Controller        |
-|  Example: MCP2515         |
-+-------------+-------------+
-              |
-              | TXCAN / RXCAN
-              |
-+-------------+-------------+
-|       CAN Transceiver     |
-+-------------+-------------+
-              |
-         CANH / CANL
-              |
-       +------+------+
-       |             |
-       | CAN Bus     |
-       |             |
-   Node A          Node B
+             MICROCONTROLLER
+             +-------------+
+             | Arduino UNO |
+             |  ATmega328P |
+             +------+------+
+                    |
+                    | SPI
+                    |
+             +------+------+
+             | CAN         |
+             | Controller  |
+             | MCP2515     |
+             +------+------+
+                    |
+                    | TXCAN / RXCAN
+                    |
+             +------+------+
+             | CAN         |
+             | Transceiver |
+             +------+------+
+                    |
+              CANH / CANL
+                    |
+          +---------+---------+
+          |                   |
+      +---+---+           +---+---+
+      | Node A|           | Node B|
+      +-------+           +-------+
 ```
 
-The CAN controller handles protocol-level operations, while the transceiver provides the physical differential bus interface.
+### Communication Sequence
 
-Reference: [Microchip MCP2515 Datasheet](https://ww1.microchip.com/downloads/en/DeviceDoc/MCP2515-Family-Data-Sheet-DS20001801K.pdf)
+1. The microcontroller prepares a CAN message.
+2. The message is transferred through the SPI interface.
+3. The CAN controller processes the message.
+4. The transceiver converts the logic-level signals into differential bus signaling.
+5. The message is transmitted over CANH and CANL.
+6. Other connected nodes receive and process the message.
 
 ---
 
-## Arduino UNO — SPI Connection Reference
+## 05. Arduino UNO – CAN Module Connections
 
-Typical wiring for an Arduino UNO using the standard hardware SPI interface:
+The following table describes a typical SPI connection using the Arduino UNO hardware SPI pins.
 
 | CAN Module | Arduino UNO | Function |
 |---|---|---|
+| VCC | 5V* | Power |
+| GND | GND | Ground |
 | CS | D10 | Chip Select |
-| SI | D11 (MOSI) | SPI Data Input |
-| SO | D12 (MISO) | SPI Data Output |
-| SCK | D13 (SCK) | SPI Clock |
+| SI | D11 | MOSI |
+| SO | D12 | MISO |
+| SCK | D13 | SPI Clock |
 | INT | D2 | Interrupt |
-| GND | GND | Common Ground |
-| VCC | Verify module rating | Power |
+| CANH | CANH | Differential Bus |
+| CANL | CANL | Differential Bus |
 
-The CS and INT pins are configurable in software, depending on the module and implementation.
+<p align="center">
+  <img src="https://cdn.shopify.com/s/files/1/0559/1970/6265/files/Untitled_design_-_2026-12-10T155927.764.png?v=1796898586" alt="Arduino UNO and CAN Module Wiring Reference" width="700"/>
+</p>
 
-**Electrical precautions**
+**Electrical considerations**
 
-- Verify the module supply voltage before connecting VCC.
-- Confirm logic-level compatibility between the module and Arduino.
+- Verify the module's supply-voltage requirements.
+- Verify logic-level compatibility before connecting SPI signals.
 - Connect CANH to CANH and CANL to CANL.
-- Use a properly terminated CAN bus.
-- A conventional high-speed CAN bus uses 120 Ω termination at each physical end of the bus, not at every node.
+- Use appropriate bus termination.
+- A conventional high-speed CAN network uses 120 Ω termination at each physical end of the bus.
+- Do not connect CANH or CANL directly to ordinary Arduino GPIO pins.
+
+*The wiring shown is a reference configuration and must be checked against the exact module revision.*
 
 ---
 
-## CAN Protocol Fundamentals
+## 06. CAN Protocol Fundamentals
 
-The technical study covers the following concepts:
+The technical documentation focuses on the following areas:
 
-| Subject | Engineering focus |
+| Concept | Description |
 |---|---|
-| CAN Architecture | Distributed communication |
-| CAN Frames | Data and control fields |
+| CAN Architecture | Distributed communication architecture |
+| Standard Identifier | 11-bit CAN identifier |
+| Extended Identifier | 29-bit CAN identifier |
 | Arbitration | Priority-based bus access |
-| Identifiers | Standard and extended IDs |
+| Data Frame | Message transmission structure |
+| Remote Frame | Classical CAN remote request |
+| Error Frame | Error signaling |
+| CRC | Cyclic redundancy check |
+| ACK | Acknowledgment mechanism |
 | Bit Timing | Synchronization and sampling |
-| CRC | Error detection |
-| ACK | Frame acknowledgment |
-| Error Handling | Error states and confinement |
-| Bus Termination | Physical-layer integrity |
-| SPI | MCU-to-controller communication |
+| Termination | Physical bus impedance |
+| Error Confinement | Error-active, error-passive and bus-off states |
 
-### CAN Frame Structure
+### Classical CAN Frame Structure
 
-A classical CAN frame includes:
+A classical CAN data frame consists of:
 
 1. Start of Frame (SOF)
 2. Arbitration Field
 3. Control Field
 4. Data Field
 5. CRC Field
-6. ACK Field
+6. Acknowledgment Field (ACK)
 7. End of Frame (EOF)
 
 Classical CAN supports up to 8 data bytes per frame.
 
 ---
 
-## Engineering Applications
+## 07. Engineering Applications
 
-- Automotive electronic control units (ECUs).
-- Industrial automation.
-- Distributed embedded controllers.
-- Robotics and motion control.
+CAN communication is used in several engineering domains:
+
+- Automotive Electronic Control Units (ECUs).
+- Industrial automation and control.
+- Robotics and autonomous systems.
+- Distributed sensor networks.
 - Agricultural machinery.
-- Sensor and actuator networks.
+- Embedded monitoring systems.
+- Vehicle diagnostics and control.
 
 ---
 
-## Repository Structure
+## 08. Technology Stack
+
+| Technology | Application |
+|---|---|
+| HTML5 | Presentation structure |
+| CSS3 | User interface and visual design |
+| JavaScript | Interactive functionality |
+| Arduino C/C++ | Embedded programming reference |
+| SPI | Microcontroller-to-controller communication |
+| CAN | Distributed communication protocol |
+| GitHub Pages | Static web hosting |
+| Git | Version control |
+
+---
+
+## 09. Repository Structure
 
 ```text
 PRESENTATION-CAN-Controller-Area-Network-Protocol/
@@ -215,53 +286,42 @@ PRESENTATION-CAN-Controller-Area-Network-Protocol/
 ├── index.html
 ├── README.md
 │
-└── assets/
-    └── images/
-        ├── arduino-uno-r3.jpg
-        ├── can-module-front.jpg
-        └── arduino-can-wiring.png
+└── .gitignore
 ```
 
-The image files should be uploaded to their corresponding paths before the README image references are expected to render.
+The current repository contains the interactive presentation and its documentation. Additional hardware examples and software simulations can be introduced as separate future modules.
 
 ---
 
-## Technology Stack
+## 10. Technical References
 
-| Technology | Role |
-|---|---|
-| HTML5 | Presentation structure |
-| CSS3 | Interface and visual layout |
-| JavaScript | Interactive presentation |
-| Arduino C/C++ | Embedded development reference |
-| SPI | Peripheral communication |
-| CAN | Distributed communication protocol |
-| GitHub Pages | Static website hosting |
+The following resources provide authoritative technical information:
 
----
-
-## Technical References
-
-1. [Arduino UNO R3 — Official Product Documentation](https://store.arduino.cc/products/arduino-uno-rev3)
+1. [Arduino UNO R3 — Official Documentation](https://docs.arduino.cc/hardware/uno-rev3/)
 2. [Microchip MCP2515 — Product Page](https://www.microchip.com/en-us/product/mcp2515)
-3. [Microchip MCP2515 — Family Datasheet](https://ww1.microchip.com/downloads/en/DeviceDoc/MCP2515-Family-Data-Sheet-DS20001801K.pdf)
+3. [Microchip MCP2515 — Datasheet](https://ww1.microchip.com/downloads/en/DeviceDoc/MCP2515-Family-Data-Sheet-DS20001801K.pdf)
+4. [CAN in Automation — Technical Organization](https://www.can-cia.org/)
 
 ---
 
-## Author
+## 11. Author
 
-**Ahmed Oukali**
-
-Embedded Systems & Electronics Engineering
-
-[GitHub](https://github.com/ahmedoukali-pixel) · [LinkedIn](https://www.linkedin.com/in/oukali-ahmed/) · [Portfolio](https://ahmedoukali-pixel.github.io/Portfolio1/)
+<p align="center">
+  <strong>AHMED OUKALI</strong>
+  <br/>
+  Embedded Systems & Electronics Engineering
+  <br/><br/>
+  <a href="https://github.com/ahmedoukali-pixel">GitHub</a>
+  ·
+  <a href="https://www.linkedin.com/in/oukali-ahmed/">LinkedIn</a>
+  ·
+  <a href="https://ahmedoukali-pixel.github.io/Portfolio1/">Portfolio</a>
+</p>
 
 ---
 
 <p align="center">
-
-**LEARN · ANALYZE · IMPLEMENT · INNOVATE**
-
-*Exploring the engineering behind intelligent communication systems.*
-
+  <strong>UNDERSTAND THE PROTOCOL. MASTER THE HARDWARE. BUILD THE SYSTEM.</strong>
+  <br/><br/>
+  <em>Exploring intelligent communication through Embedded Systems and Electronics.</em>
 </p>
