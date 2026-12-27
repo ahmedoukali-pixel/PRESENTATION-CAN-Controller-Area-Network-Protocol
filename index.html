@@ -1,0 +1,2256 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>الموسوعة التفاعلية لبروتوكول CAN Bus — 60 شريحة (AR / EN)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Inter:wght@400;600;700;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #04070f;
+      --card: rgba(15, 23, 42, 0.86);
+      --border: rgba(56, 189, 248, 0.28);
+      --cyan: #38bdf8;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+      --purple: #a855f7;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Cairo', 'Inter', sans-serif;
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    html[lang="en"] body {
+      font-family: 'Inter', 'Cairo', sans-serif;
+    }
+
+    .mono { font-family: 'JetBrains Mono', monospace; direction: ltr; display: inline-block; }
+
+    /* Animated Tech Grid & Floating Orbs */
+    .bg-grid {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background-image: 
+        linear-gradient(to right, rgba(56,189,248,0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(56,189,248,0.045) 1px, transparent 1px);
+      background-size: 38px 38px;
+      animation: gridPan 25s linear infinite;
+    }
+    @keyframes gridPan {
+      0% { background-position: 0 0; }
+      100% { background-position: 38px 38px; }
+    }
+
+    .orb {
+      position: fixed; width: 520px; height: 520px; border-radius: 50%;
+      filter: blur(145px); opacity: 0.17; z-index: 0; pointer-events: none;
+      animation: orbFloat 13s ease-in-out infinite alternate;
+    }
+    @keyframes orbFloat {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(60px, -45px) scale(1.18); }
+    }
+
+    /* Progress Bar */
+    .top-bar { position: fixed; top: 0; left: 0; right: 0; height: 4px; background: rgba(255,255,255,0.06); z-index: 100; }
+    .top-progress { height: 100%; background: linear-gradient(90deg, var(--cyan), var(--emerald), var(--purple)); width: 2%; transition: width 0.35s ease; }
+
+    /* HUD Header */
+    .hud-header {
+      position: fixed; top: 0.9rem; left: 2rem; right: 2rem;
+      display: flex; justify-content: space-between; align-items: center;
+      z-index: 90; pointer-events: none;
+    }
+    .hud-group { display: flex; align-items: center; gap: 0.6rem; pointer-events: auto; }
+    .hud-pill {
+      pointer-events: auto;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(56,189,248,0.22);
+      padding: 0.35rem 1rem; border-radius: 999px;
+      font-size: 0.85rem; color: var(--cyan); font-weight: 700;
+      backdrop-filter: blur(12px);
+      display: flex; align-items: center; gap: 0.5rem;
+      transition: all 0.2s;
+    }
+    .hud-pill:hover { border-color: var(--cyan); box-shadow: 0 0 15px rgba(56,189,248,0.25); }
+    .lang-btn {
+      background: linear-gradient(135deg, rgba(16,185,129,0.2), rgba(56,189,248,0.2));
+      border-color: var(--emerald); color: #fff; cursor: pointer;
+    }
+    .lang-btn:hover { background: var(--emerald); color: #000; }
+
+    /* Stage */
+    #stage {
+      position: relative; width: 100%; height: 100%; z-index: 1;
+      padding: 3.6rem 4.2rem 4.8rem;
+      display: flex; flex-direction: column; justify-content: center;
+    }
+
+    .slide-enter { animation: slideIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(20px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .anim-up { opacity: 0; animation: itemUp 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    @keyframes itemUp {
+      from { opacity: 0; transform: translateY(15px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Typography */
+    .chapter-tag {
+      display: inline-flex; align-items: center; gap: 0.45rem;
+      padding: 0.25rem 0.85rem; border-radius: 999px;
+      background: rgba(56,189,248,0.12); border: 1px solid rgba(56,189,248,0.32);
+      color: var(--cyan); font-size: 0.84rem; font-weight: 700;
+      margin-bottom: 0.5rem; width: fit-content;
+    }
+
+    h1 {
+      font-size: clamp(2.1rem, 3.8vw, 3.4rem); font-weight: 900; line-height: 1.2;
+      background: linear-gradient(135deg, #fff 30%, #38bdf8 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      margin-bottom: 0.65rem;
+    }
+
+    h2 {
+      font-size: clamp(1.55rem, 2.5vw, 2.25rem); font-weight: 800; color: #fff;
+      margin-bottom: 0.25rem;
+    }
+
+    .lead { font-size: 1.06rem; color: var(--muted); margin-bottom: 1.2rem; }
+
+    /* Layouts */
+    .g-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6rem; align-items: center; }
+    .g-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2rem; }
+    .g-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+
+    .card {
+      background: var(--card); border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 16px; padding: 1.1rem 1.25rem; backdrop-filter: blur(12px);
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .card:hover { transform: translateY(-3px); border-color: var(--border); box-shadow: 0 8px 25px -10px rgba(56,189,248,0.25); }
+    .card h3 { font-size: 1.05rem; font-weight: 700; margin-bottom: 0.35rem; color: #fff; }
+    .card p { font-size: 0.91rem; color: var(--muted); line-height: 1.5; }
+
+    .svg-panel {
+      background: rgba(7, 11, 22, 0.94);
+      border: 1px solid rgba(56,189,248,0.24);
+      border-radius: 18px; padding: 1rem;
+      box-shadow: inset 0 0 30px rgba(0,0,0,0.7);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+    }
+
+    /* Code Walkthrough Styling */
+    .code-box {
+      background: #080d1a; border: 1px solid rgba(56,189,248,0.25);
+      border-radius: 16px; padding: 0.9rem; direction: ltr; text-align: left;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.82rem;
+      overflow-y: auto; max-height: 360px;
+    }
+    .code-line {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 0.32rem 0.6rem; border-radius: 8px; margin-bottom: 0.2rem;
+      border-right: 3px solid transparent; transition: background 0.2s;
+    }
+    .code-line:hover { background: rgba(56,189,248,0.12); border-right-color: var(--cyan); }
+    .code-txt { color: #e2e8f0; white-space: pre; }
+    .code-note {
+      font-family: 'Cairo', 'Inter', sans-serif; font-size: 0.8rem;
+      color: var(--emerald); background: rgba(16,185,129,0.1);
+      padding: 0.12rem 0.55rem; border-radius: 6px; white-space: nowrap;
+    }
+
+    /* Rich SVG Keyframe Animations */
+    .flow-line { stroke-dasharray: 10 8; animation: dashFlow 1.1s linear infinite; }
+    @keyframes dashFlow { to { stroke-dashoffset: -36; } }
+
+    .packet-move { animation: packetSlide 2.5s linear infinite; }
+    @keyframes packetSlide {
+      0% { transform: translateX(0); opacity: 0; }
+      15% { opacity: 1; }
+      85% { opacity: 1; }
+      100% { transform: translateX(-270px); opacity: 0; }
+    }
+
+    .packet-right { animation: packetRight 2.5s linear infinite; }
+    @keyframes packetRight {
+      0% { transform: translateX(0); opacity: 0; }
+      15% { opacity: 1; }
+      85% { opacity: 1; }
+      100% { transform: translateX(180px); opacity: 0; }
+    }
+
+    .spin-motor { transform-box: fill-box; transform-origin: center; animation: spin360 1.4s linear infinite; }
+    @keyframes spin360 { to { transform: rotate(360deg); } }
+
+    .led-glow { animation: ledPulse 1.2s ease-in-out infinite alternate; }
+    @keyframes ledPulse {
+      from { opacity: 0.45; filter: drop-shadow(0 0 2px currentColor); }
+      to { opacity: 1; filter: drop-shadow(0 0 10px currentColor); }
+    }
+
+    .wave-scroll { animation: waveMove 3s linear infinite; }
+    @keyframes waveMove {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-80px); }
+    }
+
+    /* Frame Strip */
+    .frame-strip { display: flex; border-radius: 14px; overflow: hidden; border: 2px solid rgba(255,255,255,0.15); direction: ltr; margin: 1rem 0; }
+    .f-box { padding: 0.85rem 0.3rem; text-align: center; display: flex; flex-direction: column; justify-content: center; transition: transform 0.2s, filter 0.2s; }
+    .f-box:hover { filter: brightness(1.25); transform: scaleY(1.07); }
+
+    /* Table */
+    table.clean-table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 16px; overflow: hidden; border: 1px solid rgba(255,255,255,0.08); }
+    table.clean-table th, table.clean-table td { padding: 0.65rem 0.95rem; text-align: start; border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 0.9rem; }
+    table.clean-table th { background: rgba(56,189,248,0.14); color: var(--cyan); }
+
+    /* Navigation Dock */
+    .nav-dock {
+      position: fixed; bottom: 1rem; left: 50%; transform: translateX(-50%);
+      display: flex; align-items: center; gap: 1rem;
+      background: rgba(15, 23, 42, 0.92); border: 1px solid rgba(255,255,255,0.12);
+      padding: 0.45rem 1.25rem; border-radius: 999px; backdrop-filter: blur(12px);
+      z-index: 100;
+    }
+    .nav-btn {
+      background: rgba(56,189,248,0.15); border: 1px solid rgba(56,189,248,0.35);
+      color: var(--cyan); width: 34px; height: 34px; border-radius: 50%;
+      cursor: pointer; display: grid; place-items: center; font-size: 1rem; transition: all 0.2s;
+    }
+    .nav-btn:hover { background: var(--cyan); color: #000; }
+
+    /* Drawer */
+    .drawer {
+      position: fixed; top: 0; right: -350px; width: 330px; height: 100vh;
+      background: rgba(8, 12, 24, 0.97); border-left: 1px solid rgba(56,189,248,0.28);
+      z-index: 200; transition: all 0.35s ease; padding: 1.3rem; overflow-y: auto; backdrop-filter: blur(16px);
+    }
+    .drawer.open { right: 0; }
+    html[dir="ltr"] .drawer { right: auto; left: -350px; border-left: none; border-right: 1px solid rgba(56,189,248,0.28); }
+    html[dir="ltr"] .drawer.open { left: 0; }
+
+    .drawer-item { padding: 0.5rem 0.75rem; border-radius: 8px; cursor: pointer; font-size: 0.85rem; color: var(--muted); display: flex; gap: 0.55rem; transition: 0.2s; }
+    .drawer-item:hover, .drawer-item.active { background: rgba(56,189,248,0.16); color: #fff; }
+
+    @media (max-width: 960px) {
+      #stage { padding: 3.8rem 1.4rem 4.8rem; overflow-y: auto; justify-content: flex-start; }
+      .g-2, .g-3, .g-4 { grid-template-columns: 1fr; }
+    }
+
+    /* === V7 UPGRADE: FULLSCREEN, MOBILE LANDSCAPE & ENHANCED ANIMATIONS === */
+    .fs-btn {
+      background: linear-gradient(135deg, rgba(56,189,248,0.22), rgba(168,85,247,0.22));
+      border-color: var(--cyan); color: #fff; cursor: pointer;
+    }
+    .fs-btn:hover { background: var(--cyan); color: #000; box-shadow: 0 0 18px rgba(56,189,248,0.45); }
+
+    /* Enhanced Card Glow & Hover */
+    .card {
+      position: relative;
+      overflow: hidden;
+    }
+    .card::after {
+      content: ''; position: absolute; top: 0; left: -100%; width: 60%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(56,189,248,0.06), transparent);
+      transform: skewX(-20deg); transition: left 0.65s ease; pointer-events: none;
+    }
+    .card:hover::after { left: 150%; }
+
+    /* Smooth SVG float */
+    .svg-panel svg { animation: svgFloat 5.5s ease-in-out infinite alternate; }
+    @keyframes svgFloat {
+      0% { transform: translateY(0px); }
+      100% { transform: translateY(-4px); }
+    }
+
+    /* Mobile Landscape Force / Rotate Prompt Overlay */
+    #rotateOverlay {
+      display: none;
+      position: fixed; inset: 0; z-index: 9999;
+      background: rgba(4, 7, 15, 0.98);
+      backdrop-filter: blur(18px);
+      flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 2rem; color: #fff;
+    }
+    .phone-icon {
+      width: 68px; height: 112px; border: 4px solid var(--cyan); border-radius: 14px;
+      position: relative; margin-bottom: 1.5rem;
+      animation: rotatePhone 2.4s ease-in-out infinite;
+      box-shadow: 0 0 25px rgba(56,189,248,0.35);
+    }
+    .phone-icon::after {
+      content: ''; position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
+      width: 12px; height: 4px; border-radius: 2px; background: var(--cyan);
+    }
+    @keyframes rotatePhone {
+      0%, 15% { transform: rotate(0deg); }
+      45%, 80% { transform: rotate(-90deg); }
+      100% { transform: rotate(0deg); }
+    }
+    #rotateOverlay h3 { font-size: 1.35rem; color: var(--cyan); margin-bottom: 0.6rem; }
+    #rotateOverlay p { font-size: 0.95rem; color: var(--muted); max-width: 300px; line-height: 1.6; }
+
+    /* Show rotate overlay on mobile portrait */
+    @media screen and (max-width: 900px) and (orientation: portrait) {
+      #rotateOverlay { display: flex; }
+    }
+
+    /* Optimize layout when viewed in mobile landscape */
+    @media screen and (max-height: 550px) and (orientation: landscape) {
+      #stage { padding: 3.1rem 1.8rem 3.4rem; overflow-y: auto; justify-content: flex-start; }
+      .hud-header { top: 0.45rem; left: 1rem; right: 1rem; }
+      .hud-pill { padding: 0.22rem 0.7rem; font-size: 0.75rem; }
+      h1 { font-size: 1.65rem; }
+      h2 { font-size: 1.25rem; }
+      .lead { font-size: 0.85rem; margin-bottom: 0.65rem; }
+      .card { padding: 0.65rem 0.85rem; }
+      .card h3 { font-size: 0.9rem; }
+      .card p { font-size: 0.78rem; }
+      .nav-dock { bottom: 0.4rem; padding: 0.25rem 0.9rem; }
+      .nav-btn { width: 28px; height: 28px; font-size: 0.85rem; }
+      .svg-panel { padding: 0.5rem; }
+      .g-2 { grid-template-columns: 1fr 1fr; gap: 0.85rem; }
+    }
+
+
+    /* === V8 UPGRADE: Copyable Code & Reduced Motion === */
+    .code-box, .code-box * { user-select: text !important; -webkit-user-select: text !important; }
+    .continue-btn {
+      margin-top: 0.7rem; background: transparent; border: 1px solid rgba(255,255,255,0.28);
+      color: var(--muted); cursor: pointer;
+    }
+    .continue-btn:hover { color: #fff; border-color: #fff; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- Mobile Portrait Rotate Prompt -->
+  <div id="rotateOverlay">
+    <div class="phone-icon"></div>
+    <h3 id="rotateTitle">يرجى تدوير الهاتف بالعرض</h3>
+    <p id="rotateDesc">للحصول على أفضل تجربة عرض احترافية للشرائح والمخططات، قم بتدوير هاتفك إلى الوضع الأفقي (Landscape).</p>
+    <button class="hud-pill fs-btn" style="margin-top:1.2rem; padding:0.55rem 1.4rem; font-size:0.95rem;" onclick="tryLockLandscape()">⛶ تكبير وتدوير تلقائي</button>
+    <button class="hud-pill continue-btn" id="continuePortraitBtn" onclick="dismissRotateOverlay()">المتابعة على أي حال</button>
+  </div>
+
+
+  <div class="top-bar"><div class="top-progress" id="topProgress"></div></div>
+  <div class="bg-grid"></div>
+  <div class="orb" style="top:-80px; right:-80px; background:#0284c7;"></div>
+  <div class="orb" style="bottom:-100px; left:-80px; background:#10b981; animation-delay:-6s;"></div>
+
+  <!-- HUD -->
+  <div class="hud-header">
+    <div class="hud-group">
+      <button class="hud-pill" style="cursor:pointer;" onclick="toggleDrawer()" id="indexBtn">☰ فهرس الشرائح (60)</button>
+      <button class="hud-pill lang-btn" onclick="toggleLang()" id="langBtn">🌐 English</button>
+      <button class="hud-pill fs-btn" onclick="toggleFullscreen()" id="fsBtn" title="ملء الشاشة (F11)">⛶ ملء الشاشة (F11)</button>
+    </div>
+    <div class="hud-pill"><span id="chapterName">المحور 1: المقدمة والتاريخ</span></div>
+  </div>
+
+  <!-- Drawer -->
+  <div class="drawer" id="drawer">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+      <strong style="color:var(--cyan);" id="drawerTitle">فهرس العرض (60 شريحة)</strong>
+      <button class="nav-btn" style="width:28px;height:28px;" onclick="toggleDrawer()">✕</button>
+    </div>
+    <div id="drawerList"></div>
+  </div>
+
+  <!-- Stage -->
+  <main id="stage"></main>
+
+  <!-- Bottom Dock -->
+  <div class="nav-dock">
+    <button class="nav-btn" onclick="step(-1)" id="prevBtn" title="السابق">→</button>
+    <span class="mono" style="font-size:0.92rem; font-weight:700; min-width:80px; text-align:center;" id="counter">1 / 60</span>
+    <button class="nav-btn" onclick="step(1)" id="nextBtn" title="التالي">←</button>
+  </div>
+
+  <script>
+    let lang = 'ar';
+
+    const SVGs = {
+      fullCompleteTrame: `
+        <svg viewBox="0 0 920 270" width="100%">
+          <text x="460" y="20" fill="#38bdf8" font-size="13" font-weight="bold" text-anchor="middle" font-family="JetBrains Mono">Trame de Données CAN Complète — ID: 0x425 | DATA: "AHMEDESE" (8 Bytes) | 111 Bits (Sans Bit Stuffing)</text>
+          
+          <!-- Row 1: Complete Field Map (SOF to IFS) -->
+          <g transform="translate(15, 34)">
+            <!-- SOF (1b) -->
+            <rect x="0" y="0" width="24" height="54" rx="3" fill="#475569"/>
+            <text x="12" y="20" fill="#fff" font-size="8.5" font-weight="bold" text-anchor="middle" font-family="JetBrains Mono">SOF</text>
+            <text x="12" y="34" fill="#fde047" font-size="8.5" text-anchor="middle" font-family="JetBrains Mono">0</text>
+            <text x="12" y="47" fill="#cbd5e1" font-size="7" text-anchor="middle">1b</text>
+
+            <!-- ID (11b) -->
+            <rect x="27" y="0" width="110" height="54" rx="3" fill="#0284c7"/>
+            <text x="82" y="18" fill="#fff" font-size="9.5" font-weight="bold" text-anchor="middle" font-family="JetBrains Mono">ID: 0x425</text>
+            <text x="82" y="33" fill="#fef08a" font-size="8.5" font-weight="bold" text-anchor="middle" font-family="JetBrains Mono">100 0010 0101</text>
+            <text x="82" y="47" fill="#e0f2fe" font-size="7.5" text-anchor="middle">11 bits</text>
+
+            <!-- RTR (1b) -->
+            <rect x="140" y="0" width="24" height="54" rx="3" fill="#6366f1"/>
+            <text x="152" y="20" fill="#fff" font-size="8" font-weight="bold" text-anchor="middle" font-family="JetBrains Mono">RTR</text>
+            <text x="152" y="34" fill="#fde047" font-size="8.5" text-anchor="middle" font-family="JetBrains Mono">0</text>
+            <text x="152" y="47" fill="#e0e7ff" font-size="7" text-anchor="middle">1b</text>
+
+            <!-- IDE (1b) -->
+            <rect x="167" y="0" width="24" height="54" rx="3" fill="#7c3aed"/>
+            <text x="179" y="20" fill="#fff" font-size="8" font-weight="bold" text-anchor="middle" font-family="JetBrains Mono">IDE</text>
+            <text x="179" y="34" fill="#fde047" font-size="8.5" text-anchor="middle" font-family="JetBrains Mono">0</text>
+            <text x="179" y="47" fill="#ede9fe" font-size="7" text-anchor="middle">1b</text>
+
+            <!-- r0 (1b) -->
+            <rect x="194" y="0" width="22" height="54" rx="3" fill="#8b5cf6"/>
+            <text x="205" y="20" fill="#fff" font-size="8" font-weight="bold" text-anchor="middle" font-family="JetBrains Mono">r0</text>
+            <text x="205" y="34" fill="#fde047" font-size="8.5" text-anchor="middle" font-family="JetBrains Mono">0</text>
+            <text x="205" y="47" fill="#ede9fe" font-size="7" text-anchor="middle">1b</text>
+
+            <!-- DLC (4b) -->
+            <rect x="219" y="0" width="44" height="54" rx="3" fill="#9333ea"/>
+            <text x="241" y="18" fill="#fff" font-size="8.5" font-weight="bold" text-anchor="middle" font-family="JetBrains Mono">DLC=8</text>
+            <text x="241" y="33" fill="#fde047" font-size="8.5" text-anchor="middle" font-family="JetBrains Mono">1000</text>
+            <text x="241" y="47" fill="#f3e8ff" font-size="7" text-anchor="middle">4 bits</text>
+
+            <!-- DATA (64 bits = 8 Bytes) -->
+            <rect x="266" y="0" width="384" height="54" rx="3" fill="#059669"/>
+            <text x="458" y="17" fill="#fff" font-size="9.5" font-weight="bold" text-anchor="middle" font-family="JetBrains Mono">DATA (64 bits / 8 Bytes): "A H M E D E S E"</text>
+            <text x="458" y="33" fill="#fef08a" font-size="8.5" font-weight="bold" text-anchor="middle" font-family="JetBrains Mono">0x41 | 0x48 | 0x4D | 0x45 | 0x44 | 0x45 | 0x53 | 0x45</text>
+            <text x="458" y="47" fill="#d1fae5" font-size="7.5" text-anchor="middle">B0:'A' • B1:'H' • B2:'M' • B3:'E' • B4:'D' • B5:'E' • B6:'S' • B7:'E'</text>
+
+            <!-- CRC (15b) -->
+            <rect x="653" y="0" width="84" height="54" rx="3" fill="#d97706"/>
+            <text x="695" y="18" fill="#fff" font-size="9" font-weight="bold" text-anchor="middle" font-family="JetBrains Mono">CRC Seq</text>
+            <text x="695" y="33" fill="#fef3c7" font-size="7.5" text-anchor="middle" font-family="JetBrains Mono">Checksum</text>
+            <text x="695" y="47" fill="#fef3c7" font-size="7.5" text-anchor="middle">15 bits</text>
+
+            <!-- CRC Delim (1b) -->
+            <rect x="740" y="0" width="22" height="54" rx="3" fill="#b45309"/>
+            <text x="751" y="19" fill="#fff" font-size="7" font-weight="bold" text-anchor="middle" font-family="JetBrains Mono">DEL</text>
+            <text x="751" y="34" fill="#fde047" font-size="8.5" text-anchor="middle" font-family="JetBrains Mono">1</text>
+            <text x="751" y="47" fill="#fef3c7" font-size="6.5" text-anchor="middle">1b</text>
+
+            <!-- ACK Slot (1b) -->
+            <rect x="765" y="0" width="24" height="54" rx="3" fill="#e11d48"/>
+            <text x="777" y="19" fill="#fff" font-size="7" font-weight="bold" text-anchor="middle" font-family="JetBrains Mono">ACK</text>
+            <text x="777" y="34" fill="#fde047" font-size="8.5" text-anchor="middle" font-family="JetBrains Mono">0</text>
+            <text x="777" y="47" fill="#ffe4e6" font-size="6.5" text-anchor="middle">1b</text>
+
+            <!-- ACK Delim (1b) -->
+            <rect x="792" y="0" width="22" height="54" rx="3" fill="#be123c"/>
+            <text x="803" y="19" fill="#fff" font-size="7" font-weight="bold" text-anchor="middle" font-family="JetBrains Mono">DEL</text>
+            <text x="803" y="34" fill="#fde047" font-size="8.5" text-anchor="middle" font-family="JetBrains Mono">1</text>
+            <text x="803" y="47" fill="#ffe4e6" font-size="6.5" text-anchor="middle">1b</text>
+
+            <!-- EOF (7b) -->
+            <rect x="817" y="0" width="44" height="54" rx="3" fill="#334155"/>
+            <text x="839" y="18" fill="#fff" font-size="8.5" font-weight="bold" text-anchor="middle" font-family="JetBrains Mono">EOF</text>
+            <text x="839" y="33" fill="#94a3b8" font-size="8" text-anchor="middle" font-family="JetBrains Mono">1111111</text>
+            <text x="839" y="47" fill="#cbd5e1" font-size="7" text-anchor="middle">7 bits</text>
+
+            <!-- IFS (3b) -->
+            <rect x="864" y="0" width="26" height="54" rx="3" fill="#1e293b" stroke="#475569"/>
+            <text x="877" y="19" fill="#94a3b8" font-size="7.5" font-weight="bold" text-anchor="middle" font-family="JetBrains Mono">IFS</text>
+            <text x="877" y="34" fill="#64748b" font-size="8" text-anchor="middle" font-family="JetBrains Mono">111</text>
+            <text x="877" y="47" fill="#64748b" font-size="6.5" text-anchor="middle">3b</text>
+          </g>
+
+          <!-- Row 2: Complete Differential Waveform (ΔV = CAN_H - CAN_L) from SOF to IFS -->
+          <rect x="15" y="102" width="890" height="122" rx="8" fill="#060a14" stroke="#1e293b" stroke-width="1.5"/>
+          <g stroke="#1e293b" stroke-dasharray="3">
+            <line x1="25" y1="128" x2="895" y2="128"/> <!-- 2.0V Dominant (0) -->
+            <line x1="25" y1="176" x2="895" y2="176"/> <!-- 0.0V Recessive (1) -->
+          </g>
+          <text x="20" y="131" fill="#10b981" font-size="8" text-anchor="end" font-family="JetBrains Mono">2V</text>
+          <text x="20" y="179" fill="#64748b" font-size="8" text-anchor="end" font-family="JetBrains Mono">0V</text>
+
+          <!-- Waveform: 0=128 (2V), 1=176 (0V) -->
+          <!-- SOF(0) -> ID(10000100101) -> RTR(0) IDE(0) r0(0) DLC(1000) -> DATA... -> CRC -> DEL(1) -> ACK(0) -> DEL(1) -> EOF(1111111) -> IFS(111) -->
+          <polyline points="22,176 28,176 28,128 42,128 42,176 54,176 54,128 100,128 100,176 112,176 112,128 134,128 134,176 146,176 146,128 160,128 160,176 172,176 172,128 232,128 232,176 244,176 244,128 278,128"
+                    fill="none" stroke="#38bdf8" stroke-width="2.5"/>
+          <!-- DATA segment waveform ('AHMEDESE' representation) -->
+          <polyline points="278,128 292,176 304,176 304,128 340,128 340,176 356,176 356,128 380,128 380,176 396,176 396,128 430,128 430,176 446,176 446,128 480,128 480,176 500,176 500,128 530,128 530,176 555,176 555,128 590,128 590,176 610,176 610,128 662,128"
+                    fill="none" stroke="#10b981" stroke-width="2.5"/>
+          <!-- CRC segment waveform -->
+          <polyline points="662,128 680,176 695,176 695,128 712,128 712,176 728,176 728,128 754,128"
+                    fill="none" stroke="#f59e0b" stroke-width="2.5"/>
+          <!-- CRC DEL(1) -> ACK(0) -> ACK DEL(1) -> EOF(1111111) -> IFS(111) -->
+          <polyline points="754,128 754,176 778,176 778,128 802,128 802,176 898,176"
+                    fill="none" stroke="#f43f5e" stroke-width="2.5"/>
+
+          <!-- Labels below waveform -->
+          <g font-family="JetBrains Mono" font-size="8.5" font-weight="bold" text-anchor="middle">
+            <text x="35" y="198" fill="#fde047">SOF</text>
+            <text x="98" y="198" fill="#38bdf8">ID: 0x425</text>
+            <text x="215" y="198" fill="#c084fc">RTR/IDE/r0/DLC</text>
+            <text x="470" y="198" fill="#6ee7b7">DATA: "AHMEDESE" (64 bits)</text>
+            <text x="708" y="198" fill="#fbbf24">CRC (15b)</text>
+            <text x="790" y="198" fill="#fda4af">ACK(0)</text>
+            <text x="850" y="198" fill="#94a3b8">EOF(7) + IFS(3)</text>
+          </g>
+          <text x="460" y="216" fill="#94a3b8" font-size="9.5" text-anchor="middle">المستوى العلوي (2V) = البت السائد 0 (Dominant) • المستوى السفلي (0V) = البت المتنحي 1 (Recessive)</text>
+
+          <text x="460" y="248" fill="#38bdf8" font-size="11" font-weight="bold" text-anchor="middle">المجموع الكلي للإطار القياسي: 1 + 11 + 1 + 1 + 1 + 4 + 64 + 15 + 1 + 1 + 1 + 7 = 108 بت (+3 بت IFS = 111 بت) ≈ 222 µs عند 500 kbps</text>
+        </svg>`,
+
+      canHLowMath: `
+        <svg viewBox="0 0 540 285" width="100%">
+          <text x="270" y="20" fill="#38bdf8" font-size="11.5" font-weight="bold" text-anchor="middle" font-family="JetBrains Mono">مقارنة الإشارات الثلاث: CAN_H • CAN_L • Math (CAN_H − CAN_L)</text>
+          
+          <!-- Grid & Y-axis labels -->
+          <rect x="45" y="34" width="475" height="190" rx="8" fill="#060a14" stroke="#1e293b" stroke-width="1.5"/>
+          <g stroke="#1e293b" stroke-width="1" stroke-dasharray="3">
+            <line x1="45" y1="62" x2="520" y2="62"/>   <!-- 3.5V -->
+            <line x1="45" y1="100" x2="520" y2="100"/> <!-- 2.5V -->
+            <line x1="45" y1="138" x2="520" y2="138"/> <!-- 1.5V -->
+            <line x1="45" y1="175" x2="520" y2="175"/> <!-- 2.0V diff -->
+            <line x1="45" y1="208" x2="520" y2="208"/> <!-- 0.0V diff -->
+          </g>
+
+          <g font-family="JetBrains Mono" font-size="8.5" text-anchor="end">
+            <text x="40" y="65" fill="#eab308">3.5V</text>
+            <text x="40" y="103" fill="#94a3b8">2.5V</text>
+            <text x="40" y="141" fill="#06b6d4">1.5V</text>
+            <text x="40" y="178" fill="#10b981">2.0V</text>
+            <text x="40" y="211" fill="#64748b">0.0V</text>
+          </g>
+
+          <!-- Vertical bit dividers (SOF + 11 bits ID = 12 bits, start x=60, width=36px per bit) -->
+          <g stroke="#0f172a" stroke-width="1">
+            <line x1="96" y1="34" x2="96" y2="224"/>
+            <line x1="132" y1="34" x2="132" y2="224"/>
+            <line x1="168" y1="34" x2="168" y2="224"/>
+            <line x1="204" y1="34" x2="204" y2="224"/>
+            <line x1="240" y1="34" x2="240" y2="224"/>
+            <line x1="276" y1="34" x2="276" y2="224"/>
+            <line x1="312" y1="34" x2="312" y2="224"/>
+            <line x1="348" y1="34" x2="348" y2="224"/>
+            <line x1="384" y1="34" x2="384" y2="224"/>
+            <line x1="420" y1="34" x2="420" y2="224"/>
+            <line x1="456" y1="34" x2="456" y2="224"/>
+            <line x1="492" y1="34" x2="492" y2="224"/>
+          </g>
+
+          <!-- Bits: SOF(0), ID=0x425 -> 1 0 0 0 0 1 0 0 1 0 1 -->
+          <!-- CAN_H (Yellow): 0=62 (3.5V), 1=100 (2.5V) -->
+          <polyline points="45,100 60,100 60,62 96,62 96,100 132,100 132,62 276,62 276,100 312,100 312,62 384,62 384,100 420,100 420,62 456,62 456,100 520,100"
+                    fill="none" stroke="#eab308" stroke-width="2.5"/>
+          <text x="515" y="54" fill="#eab308" font-size="8.5" font-weight="bold" text-anchor="end" font-family="JetBrains Mono">CH1: CAN_H</text>
+
+          <!-- CAN_L (Cyan): 0=138 (1.5V), 1=100 (2.5V) -->
+          <polyline points="45,100 60,100 60,138 96,138 96,100 132,100 132,138 276,138 276,100 312,100 312,138 384,138 384,100 420,100 420,138 456,138 456,100 520,100"
+                    fill="none" stroke="#06b6d4" stroke-width="2.5"/>
+          <text x="515" y="150" fill="#06b6d4" font-size="8.5" font-weight="bold" text-anchor="end" font-family="JetBrains Mono">CH2: CAN_L</text>
+
+          <!-- Math (Green): CAN_H - CAN_L: 0=175 (2.0V), 1=208 (0.0V) -->
+          <polyline points="45,208 60,208 60,175 96,175 96,208 132,208 132,175 276,175 276,208 312,208 312,175 384,175 384,208 420,208 420,175 456,175 456,208 520,208"
+                    fill="none" stroke="#10b981" stroke-width="2.5"/>
+          <text x="515" y="168" fill="#10b981" font-size="8.5" font-weight="bold" text-anchor="end" font-family="JetBrains Mono">Math: ΔV = H − L</text>
+
+          <!-- Bit labels under grid -->
+          <g font-family="JetBrains Mono" font-size="9" font-weight="bold" text-anchor="middle">
+            <text x="78" y="242" fill="#fde047">SOF:0</text>
+            <text x="114" y="242" fill="#38bdf8">1</text>
+            <text x="150" y="242" fill="#38bdf8">0</text>
+            <text x="186" y="242" fill="#38bdf8">0</text>
+            <text x="222" y="242" fill="#38bdf8">0</text>
+            <text x="258" y="242" fill="#38bdf8">0</text>
+            <text x="294" y="242" fill="#38bdf8">1</text>
+            <text x="330" y="242" fill="#38bdf8">0</text>
+            <text x="366" y="242" fill="#38bdf8">0</text>
+            <text x="402" y="242" fill="#38bdf8">1</text>
+            <text x="438" y="242" fill="#38bdf8">0</text>
+            <text x="474" y="242" fill="#38bdf8">1</text>
+          </g>
+          <text x="270" y="264" fill="#94a3b8" font-size="10" text-anchor="middle">مثال قراءة المعرّف: 100 0010 0101₂ = 0x425 | عند كل بت 0 يرتفع CAN_H لـ 3.5V وينخفض CAN_L لـ 1.5V</text>
+        </svg>`,
+
+      dataWaveVisual: `
+        <svg viewBox="0 0 540 265" width="100%">
+          <text x="270" y="20" fill="#10b981" font-size="11.5" font-weight="bold" text-anchor="middle" font-family="JetBrains Mono">إشارة حقل البيانات لأول بايتين: 'A' (0x41) و 'H' (0x48)</text>
+          <rect x="40" y="36" width="480" height="170" rx="8" fill="#060a14" stroke="#1e293b" stroke-width="1.5"/>
+          
+          <!-- Grid -->
+          <g stroke="#1e293b" stroke-dasharray="3">
+            <line x1="40" y1="66" x2="520" y2="66"/>
+            <line x1="40" y1="106" x2="520" y2="106"/>
+            <line x1="40" y1="146" x2="520" y2="146"/>
+            <line x1="40" y1="186" x2="520" y2="186"/>
+          </g>
+          <g font-family="JetBrains Mono" font-size="8.5" text-anchor="end">
+            <text x="35" y="70" fill="#eab308">3.5V</text>
+            <text x="35" y="110" fill="#94a3b8">2.5V</text>
+            <text x="35" y="150" fill="#06b6d4">1.5V</text>
+            <text x="35" y="190" fill="#64748b">0V</text>
+          </g>
+
+          <!-- Divider between 'A' (8 bits) and 'H' (8 bits): 16 bits, x=45, step=29px -->
+          <line x1="277" y1="36" x2="277" y2="206" stroke="#f59e0b" stroke-width="2" stroke-dasharray="5 3"/>
+          <text x="161" y="54" fill="#fde047" font-size="10" font-weight="bold" text-anchor="middle" font-family="JetBrains Mono">'A' = 0x41 (0100 0001)</text>
+          <text x="398" y="54" fill="#6ee7b7" font-size="10" font-weight="bold" text-anchor="middle" font-family="JetBrains Mono">'H' = 0x48 (0100 1000)</text>
+
+          <!-- 'A': 0 1 0 0 0 0 0 1 | 'H': 0 1 0 0 1 0 0 0 -->
+          <!-- CAN_H (Yellow): 0=66, 1=106 -->
+          <polyline points="45,66 74,66 74,106 103,106 103,66 248,66 248,106 277,106 277,66 306,66 306,106 335,106 335,66 393,66 393,106 422,106 422,66 509,66"
+                    fill="none" stroke="#eab308" stroke-width="2.5"/>
+          <!-- CAN_L (Cyan): 0=146, 1=106 -->
+          <polyline points="45,146 74,146 74,106 103,106 103,146 248,146 248,106 277,106 277,146 306,146 306,106 335,106 335,146 393,146 393,106 422,106 422,146 509,146"
+                    fill="none" stroke="#06b6d4" stroke-width="2.5"/>
+
+          <!-- Bit labels -->
+          <g font-family="JetBrains Mono" font-size="9.5" font-weight="bold" text-anchor="middle">
+            <text x="59.5" y="198" fill="#fde047">0</text><text x="88.5" y="198" fill="#38bdf8">1</text>
+            <text x="117.5" y="198" fill="#fde047">0</text><text x="146.5" y="198" fill="#fde047">0</text>
+            <text x="175.5" y="198" fill="#fde047">0</text><text x="204.5" y="198" fill="#fde047">0</text>
+            <text x="233.5" y="198" fill="#fde047">0</text><text x="262.5" y="198" fill="#38bdf8">1</text>
+
+            <text x="291.5" y="198" fill="#fde047">0</text><text x="320.5" y="198" fill="#38bdf8">1</text>
+            <text x="349.5" y="198" fill="#fde047">0</text><text x="378.5" y="198" fill="#fde047">0</text>
+            <text x="407.5" y="198" fill="#38bdf8">1</text><text x="436.5" y="198" fill="#fde047">0</text>
+            <text x="465.5" y="198" fill="#fde047">0</text><text x="494.5" y="198" fill="#fde047">0</text>
+          </g>
+
+          <text x="270" y="232" fill="#94a3b8" font-size="10" text-anchor="middle">في حقل 'A' تتكرر خمسة أصفار متتالية (00000)؛ لذا يضيف المتحكم Bit Stuffing (1) عند الإرسال الفعلي</text>
+          <text x="270" y="252" fill="#38bdf8" font-size="10" font-weight="bold" text-anchor="middle">بقية الكلمة: M(0x4D) • E(0x45) • D(0x44) • E(0x45) • S(0x53) • E(0x45)</text>
+        </svg>`,
+
+      frameDecodingVisual: `
+        <svg viewBox="0 0 540 275" width="100%">
+          <!-- Title -->
+          <text x="270" y="22" fill="#38bdf8" font-size="11.5" font-weight="bold" text-anchor="middle" font-family="JetBrains Mono">Trame de Données CAN — ID: 0x425 | Data: "AHMEDESE" (8 Bytes)</text>
+
+          <!-- Timeline Boxes (SOF, ID, Control, Data, CRC, ACK, EOF) -->
+          <g transform="translate(15, 38)">
+            <!-- SOF -->
+            <rect x="0" y="0" width="24" height="58" rx="4" fill="#475569"/>
+            <text x="12" y="22" fill="#fff" font-size="9" font-weight="bold" text-anchor="middle" font-family="JetBrains Mono">SOF</text>
+            <text x="12" y="38" fill="#fde047" font-size="9" text-anchor="middle" font-family="JetBrains Mono">0</text>
+            <text x="12" y="51" fill="#cbd5e1" font-size="7" text-anchor="middle">1b</text>
+
+            <!-- ID (0x425) -->
+            <rect x="27" y="0" width="106" height="58" rx="4" fill="#0284c7"/>
+            <text x="80" y="18" fill="#fff" font-size="9.5" font-weight="bold" text-anchor="middle" font-family="JetBrains Mono">ID: 0x425</text>
+            <text x="80" y="35" fill="#fef08a" font-size="8.5" font-weight="bold" text-anchor="middle" font-family="JetBrains Mono">100 0010 0101</text>
+            <text x="80" y="51" fill="#e0f2fe" font-size="7.5" text-anchor="middle">11 bits</text>
+
+            <!-- Control (RTR, IDE, r0, DLC=8) -->
+            <rect x="136" y="0" width="58" height="58" rx="4" fill="#7c3aed"/>
+            <text x="165" y="18" fill="#fff" font-size="8.5" font-weight="bold" text-anchor="middle" font-family="JetBrains Mono">CTRL/DLC</text>
+            <text x="165" y="35" fill="#fde047" font-size="8.5" text-anchor="middle" font-family="JetBrains Mono">000 1000</text>
+            <text x="165" y="51" fill="#ede9fe" font-size="7.5" text-anchor="middle">DLC = 8</text>
+
+            <!-- Data (AHMEDESE) -->
+            <rect x="197" y="0" width="212" height="58" rx="4" fill="#059669"/>
+            <text x="303" y="18" fill="#fff" font-size="9.5" font-weight="bold" text-anchor="middle" font-family="JetBrains Mono">DATA: "AHMEDESE"</text>
+            <text x="303" y="35" fill="#fef08a" font-size="8" font-weight="bold" text-anchor="middle" font-family="JetBrains Mono">41 48 4D 45 44 45 53 45</text>
+            <text x="303" y="51" fill="#d1fae5" font-size="7.5" text-anchor="middle">64 bits (8 Bytes)</text>
+
+            <!-- CRC -->
+            <rect x="412" y="0" width="44" height="58" rx="4" fill="#d97706"/>
+            <text x="434" y="22" fill="#fff" font-size="8.5" font-weight="bold" text-anchor="middle" font-family="JetBrains Mono">CRC</text>
+            <text x="434" y="38" fill="#fff" font-size="7.5" text-anchor="middle" font-family="JetBrains Mono">Check</text>
+            <text x="434" y="51" fill="#fef3c7" font-size="7" text-anchor="middle">16b</text>
+
+            <!-- ACK -->
+            <rect x="459" y="0" width="24" height="58" rx="4" fill="#e11d48"/>
+            <text x="471" y="22" fill="#fff" font-size="8" font-weight="bold" text-anchor="middle" font-family="JetBrains Mono">ACK</text>
+            <text x="471" y="38" fill="#fde047" font-size="9" text-anchor="middle" font-family="JetBrains Mono">01</text>
+            <text x="471" y="51" fill="#ffe4e6" font-size="7" text-anchor="middle">2b</text>
+
+            <!-- EOF -->
+            <rect x="486" y="0" width="24" height="58" rx="4" fill="#334155"/>
+            <text x="498" y="22" fill="#fff" font-size="8" font-weight="bold" text-anchor="middle" font-family="JetBrains Mono">EOF</text>
+            <text x="498" y="38" fill="#94a3b8" font-size="7.5" text-anchor="middle" font-family="JetBrains Mono">111..</text>
+            <text x="498" y="51" fill="#cbd5e1" font-size="7" text-anchor="middle">7b</text>
+          </g>
+
+          <!-- Waveform Decoding below -->
+          <rect x="15" y="112" width="510" height="105" rx="8" fill="#080d1a" stroke="#1e293b" stroke-width="1.5"/>
+          <text x="270" y="128" fill="#94a3b8" font-size="9" text-anchor="middle" font-family="JetBrains Mono">الإشارة التفاضلية (Math: CH1 − CH2) | 0 = 2.0V (Dominant) | 1 = 0.0V (Recessive)</text>
+
+          <!-- Reference lines -->
+          <line x1="25" y1="145" x2="515" y2="145" stroke="#1e293b" stroke-dasharray="3"/>
+          <text x="22" y="148" fill="#10b981" font-size="8" text-anchor="end" font-family="JetBrains Mono">2V</text>
+          <line x1="25" y1="185" x2="515" y2="185" stroke="#1e293b" stroke-dasharray="3"/>
+          <text x="22" y="188" fill="#64748b" font-size="8" text-anchor="end" font-family="JetBrains Mono">0V</text>
+
+          <!-- Actual bit waveform for SOF(0) + ID 0x425 (100 0010 0101) -->
+          <!-- x start = 30, each bit = 22px -->
+          <!-- SOF=0 (2V:145), 1(0V:185), 0(145), 0(145), 0(145), 0(145), 1(185), 0(145), 0(145), 1(185), 0(145), 1(185) -->
+          <polyline points="25,185 35,185 35,145 57,145 57,185 79,185 79,145 167,145 167,185 189,185 189,145 233,145 233,185 255,185 255,145 277,145 277,185 305,185"
+                    fill="none" stroke="#38bdf8" stroke-width="2.5"/>
+          <!-- Continuation dashed for Data 'AHMEDESE' -->
+          <polyline points="305,185 320,145 340,145 340,185 360,185 360,145 385,145 385,185 415,185 415,145 450,145 450,185 510,185"
+                    fill="none" stroke="#10b981" stroke-width="2" stroke-dasharray="4 2"/>
+
+          <!-- Bit labels under waveform -->
+          <g font-family="JetBrains Mono" font-size="8.5" font-weight="bold" text-anchor="middle">
+            <text x="46" y="202" fill="#fde047">0</text>
+            <text x="68" y="202" fill="#38bdf8">1</text>
+            <text x="90" y="202" fill="#38bdf8">0</text>
+            <text x="112" y="202" fill="#38bdf8">0</text>
+            <text x="134" y="202" fill="#38bdf8">0</text>
+            <text x="156" y="202" fill="#38bdf8">0</text>
+            <text x="178" y="202" fill="#38bdf8">1</text>
+            <text x="200" y="202" fill="#38bdf8">0</text>
+            <text x="222" y="202" fill="#38bdf8">0</text>
+            <text x="244" y="202" fill="#38bdf8">1</text>
+            <text x="266" y="202" fill="#38bdf8">0</text>
+            <text x="288" y="202" fill="#38bdf8">1</text>
+            <text x="405" y="202" fill="#6ee7b7">... "AHMEDESE" (64 bits) ...</text>
+          </g>
+
+          <!-- Bracket for ID -->
+          <text x="178" y="238" fill="#38bdf8" font-size="10" font-weight="bold" text-anchor="middle" font-family="JetBrains Mono">↑ ID = 100 0010 0101₂ = 0x425 ↑</text>
+          <text x="405" y="238" fill="#10b981" font-size="10" font-weight="bold" text-anchor="middle">زمن البت = 2µs عند سرعة 500 kbps</text>
+          <text x="270" y="260" fill="#94a3b8" font-size="10" text-anchor="middle">111 بت بدون حشو (108 + 3 IFS) ≈ 222µs؛ ومع Bit Stuffing قد تزيد حتى 24 بت إضافية (أسوأ حالة)</text>
+        </svg>`,
+
+      oscilloscopeWiring: `
+        <svg viewBox="0 0 500 265" width="100%">
+          <!-- Oscilloscope Body -->
+          <rect x="20" y="30" width="210" height="205" rx="14" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5"/>
+          <rect x="35" y="45" width="180" height="105" rx="6" fill="#020617" stroke="#334155" stroke-width="1.5"/>
+          <text x="125" y="65" fill="#94a3b8" font-size="9" text-anchor="middle" font-family="JetBrains Mono">GW INSTEK — DC 1V/div</text>
+          <!-- Mini waveforms on screen -->
+          <polyline points="42,95 65,95 65,75 95,75 95,95 120,95 120,75 155,75 155,95 208,95" fill="none" stroke="#eab308" stroke-width="2.5"/>
+          <polyline points="42,108 65,108 65,128 95,128 95,108 120,108 120,128 155,128 155,108 208,108" fill="none" stroke="#06b6d4" stroke-width="2.5"/>
+          <text x="125" y="143" fill="#10b981" font-size="8.5" font-weight="bold" text-anchor="middle" font-family="JetBrains Mono">Timebase: 25–50 µs/div</text>
+
+          <!-- BNC Connectors -->
+          <circle cx="65" cy="190" r="14" fill="#1e293b" stroke="#eab308" stroke-width="2.5"/>
+          <text x="65" y="194" fill="#fde047" font-size="9" font-weight="bold" text-anchor="middle" font-family="JetBrains Mono">CH1</text>
+          <circle cx="125" cy="190" r="14" fill="#1e293b" stroke="#06b6d4" stroke-width="2.5"/>
+          <text x="125" y="194" fill="#67e8f9" font-size="9" font-weight="bold" text-anchor="middle" font-family="JetBrains Mono">CH2</text>
+          <circle cx="185" cy="190" r="14" fill="#1e293b" stroke="#94a3b8" stroke-width="2"/>
+          <text x="185" y="194" fill="#cbd5e1" font-size="9" font-weight="bold" text-anchor="middle" font-family="JetBrains Mono">GND</text>
+
+          <!-- Probes wires -->
+          <path d="M 65,204 L 65,240 L 340,240 L 340,105 L 365,105" fill="none" stroke="#eab308" stroke-width="3" class="flow-line"/>
+          <path d="M 125,204 L 125,228 L 352,228 L 352,145 L 365,145" fill="none" stroke="#06b6d4" stroke-width="3" class="flow-line"/>
+          <path d="M 185,204 L 185,216 L 365,216 L 365,185" fill="none" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="5 3"/>
+
+          <!-- CAN Bus Terminal -->
+          <rect x="365" y="75" width="115" height="135" rx="12" fill="#0369a1" stroke="#38bdf8" stroke-width="2"/>
+          <text x="422" y="95" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" font-family="JetBrains Mono">CAN Bus</text>
+          <circle cx="385" cy="112" r="7" fill="#eab308"/>
+          <text x="400" y="116" fill="#fde047" font-size="11" font-weight="bold" font-family="JetBrains Mono">CAN_H</text>
+          <circle cx="385" cy="150" r="7" fill="#06b6d4"/>
+          <text x="400" y="154" fill="#67e8f9" font-size="11" font-weight="bold" font-family="JetBrains Mono">CAN_L</text>
+          <circle cx="385" cy="186" r="7" fill="#94a3b8"/>
+          <text x="400" y="190" fill="#e2e8f0" font-size="11" font-weight="bold" font-family="JetBrains Mono">GND</text>
+        </svg>`,
+
+      oscilloscopeRaw: `
+        <div style="width:100%; text-align:center;">
+          <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAyAAAAHgCAIAAADSZZ6iAAAAE3RFWHRWMS4zMgBHRFMtMTIwMkIsKDAptoOIzwAAIABJREFUeJzt3bGO5Dae+HHqUAN0Bw78Dpt4sAbs1MAG62z6Ne5wyW7m8x+YqeoOeqo9wexku8nh7hX+mXsy3yOsgQE6uneYYIJuoAvQBaxiUSRFURIlkdT3A2NcrVJJJKWSfvqJYlV1XQsAmauqaukiYCyOxkBJNnEX5z/K13WtZpCHEv+f/inO5YcUw1/CzlXYRTI+wlESi0hwxzO+SMmVLyWEyEBh/iXismY4QPhXId8dWYwBHye6ApzqltdIwb+J//438d/hr2dSVef/gJxVsQKCkLhkZAar7yoG6Py4pwqC6ArLqapo32WP3c2u70fubvfyBd8Nv3m2oDIgbPov8a9TlKTBefhVzVJVgmMs8hH5FqGYJciwV+GMijpL4rzZF/5xkUZ0JcvQdr9StAevcVeaDs/O4GkZI6b3zL9y+1PAFOpmd3e7p+HQTX7d9G+Z/gUkodUHd5yXop8m4gdY67F4dOX8CtnhgrwyHpnby05bFG63TNsS+s4PZOe/xL/KVJbMTvlfL0DPXekv7Ol2WFbXjohtBVK++l0Dvf2nDbCWTQDY8USvAoRnxZbalTu75COcDJ5CHqHou8xx5UrV75X4rjanSN+ZVa7lW4Hzpza9dPqNv7bXs3LGTP45hevuoR6Tlfo1tJR8zMmEOi/Xdb1YBss4k80TJaxt5/O0audVjprB0+fMeXNNSbmpIz4J0VZNu6E6P5KT7+pGjOV5LbbHPwPnT+o15qRyTpKef7LTUXocJl/bgZTnrTV5+e3LpYtQuIdPD87pBd4inP9eWJpx28hGkM2oqqbfahSu+Cy1G2qeGKitZewwSNbCXkJnNe2OXOm0TDQyxlKv26b//12/+ROZToy1COc9Qc+XxQi/At8qlH1gkaFV2+kfsdjtLE8f0wZYzufsOk/84889gb3gIxYjtVOmnX9yvjtdARZsDTuc0rdOW8vIKcZ0PbgUzSDJUwB/8ya1n4zVFoWUOh2zkV+T1cRGU3j57Ut1yr//eL9sYQp29epKtrPe4NICGaxiTjDGyTi1GMt/6yp6UfV8j78Ai+tbMCOH53nMULiaN6OWAZY0oE+6zG854zDPWyugTvYqtLp6dbVoicp0//FetrCzeeMHWCEX953GnIFi3R8M6eSebIzlKYZx72+ilSZ7I2zSIrUFr1m0TKABQ2EBPRgHXmfX9bpu9K9yzul/ax12b3Y//OkHQqvpyLaVMdbDpwcjiRUtwAoZojPWugabogzJxlgevWIso5O7810jr7OswSVxdtXqfA6gc/50Wma83oNgAeHs24L6t8ZOR+lT7O/XWodpwCLuP97bgWzMn8rxZ00irmiYwDLEOjHPQL/xZPQTqk70KcPWUp8YE0UzdGhb7/zaStK3hJ3LEVbbekbxSKFlgAzI7JT8r+0tzxR7/nUjfTWDtkaOfIuw88wxrPtL52cDZwssTMh5t9dHJtKr/G3PwUVcezpxQ6yWCVmOer34BcZskT3yNWbIUPXZxYbIArJS4DANiELPjaUTOaEN2wgAkkKABTdO2EB5hiWfMktZceyKwR7IZs71lnECitkHCwAA5K5tABr0Ei2DxcPbAADkzs4hySl0F+mtjmR7vWXmMmYWt/sUitFrZspc2sx/dhya3DO75oxWjIVmznHfoMzzzOwps35C/+aP39R1vX3dYxX6cuzYwJjYFkj4/6ybjwd1rl29Nj7lXIg/ttGnDyhVp1/vf61Pza6WyS1CAOn5rRY/BtyS+LESv3FJDcRn//6ECkQG30A0xowML0lbqfSHsQLXFT5nBIPjNUOvYDxH66lgyFVdaqJfic4gejunVsEImtkps4Ituat88R2cWY7fwRkyWHXLcDbGu84/h73VtnBj7c4/A9cbshBPqTqRwQKQFU8ei9wVMBkjFhHN1I5618gniebYy87nAfUhl8ML4/mzs0jGp5wfH1CqEARYoYr/kRAqmLsyK6jFWOcKFhpdlbkFNVQwL0Zex3OrLgUJFokAC0DajDxWodEVkIi2vJQ+g5ruTAh5GHfWRhY1SpGmKxUBFoDkqRiL6AqYRWfX77ZARL9LaM9j/35uRJ7YyNMdfrpSMZI7gBzIGIvoCphYXdd6Jyp9uv5n30DEXmzEXJGnSG3VmaFUZLAAZILoCpiFHWTUzefv7LdC4i3PQkbyF8m/3ulKFTPA2t3sCh7PveCqSVQwd2VXUB5eiq/j0kWYFhXMiL9bkvGWMY+nM1NnPyf9Xedi/X/aRZJ3/fzrjd77Sop5i7CwBygMZddOUMH8lV3BsmsnFV9HKoilLPKAIbcIAQBAmdoSaTOsmgALAIAy7d6Uc9dysNoSd/ltjUyABQBAgfa/cMtyJlevruyJDNMAAEBRHj49vPz25cOnB3HKrxBsTUHPXakGVwiwAAAok4yrdm923CuciCdyJcACAKA0MoklX5C+mpRqZ2M6ARYAAAWSp3x5+sd07NBKIsACAKBYbad/TC1mgCUHsS11pLXdza7UqklUMHdlV1CNkV12HQuunaCCCyGDNbU5MlgJ7lgRlV07QQXzV3YFy66dVHwdqeDM2voGIS76YAEAsBb6qAH3H++XLUzBrl5dqb5uDNMAAEDJ1MlehVbOkTAx0v3He9nCzuZlJHcAAAokx766enVFdDURvW3VuBgKARYAAMBwzpuwBFgAAJSJ3NUM2hqZAAsAACAyAiwAAIDICLAAAAAiixlg7W52arTl8hRcNYkK5q7sCsrDS/F1XLoI06KCWBVGcg9Vdu0EFcxf2RUsu3aSrOPuptq/EEJsly5OfMVvxOIriF64RQgACbl8sXQJAMRAgAUACXl8XroEAGIgwAKAhJDBAspAgAUACSGDBZSBAAsAEkIGCygDARZMe7G7e1epP3c31d3byjM/hjHauTAp7DMplEG6e1vtbhyF0UuoXmeawSp7f07HXjASRDYIsGDZCHE4/8X19FRijpGSnhRql0IZTtzfo43jda7fuOZxA1NJaa+GH9sKloMQG/Hh/elidCMuNuLuXXVx2lmeDuJic/zXnvJ0OC7BnkdOFwdxceH4lP5ZcRDb6/rubbW9rj+8r/R3H5/F5Yvz8uX8eyHyGzeo2c6e1pBt+PR0OodtzNZ4fBZffyU+fxFffyV++rm+e1sZrWQs7aefj62qt7YQ4u5dtX1d372r1PTHZ7G/reV0IbMs2tZRS5NbSlZErv3rr477jHxXbfenp3NpL1+c16tKaCxHrt14V5Xnw/tKLkcvlaq7cb43PiWXrC9Tbx/5EbuV9JqqtcsayU+p5TRaUhz/3d1UxnZRZbjYiA/vq59+ro/lz077/mxM0dtTtuHXX4mng9D3MdV6apvub+vdTaX2HDmPXLKxf6qtrK9LfVPUXpfreGOHjqNxFFXlTkbWda3etV9HWfhSqqqKXgBGcg9VcNWkcwXl6fxw/lcKn6Kf2xrznOIDcYq39Hftecw5D0JszufO89GzbwUTsTFbQDpPOTTmEaLZeuLcGpcv5JStmtNopePShHtpZ4fm683pTK+mW1vnPF17fSqPtk2b755LaK9Xo+KMp4N4fNw+Pm+PG1Hbu86xiJ4B2vhqd/7UwVELx/6sL3/TeLfZ/ta6rDKo9ZrbRYing/j8ZSuyzmAJ6xvd3MM/f9mqvVrNb7bextF6ap9pbDvlYH1WTd809mR9r5uinec4yDiPzwdrD0QfbTHf2MXGCtl2NzsGsS2Dul48/nm6OhSnTIO6apf/6jkG4189u6BftatrVnVFa+e0JGMemcWxP6VnPnKh50LMt5rt2dY+dmvoUwL/lfrOY6y9bXvZn0p8Stu/xh4b0j5qiuezRj5Sf53p/nz3tgrZD6XZ9pa2fTXfdpavjSzd7uacBHr57cuHTw+7N7v9L0POy+F5qcEZrGXzVYbxRbr/eH/16ko2u1omfbBg2TSv7ZpXhPpVu57hMK9WtTkb1/Gn6eYVmMrZiPN0R67Fm28oiV0vMzcgzGyWZ/4pptgZuNayCd+c5+3uz+dNOeW89x6sedSePHTJx73dXrJhY86TN3ubur7d7r1lin21fZ58NY6QM6qqypPyqU7Gr8JejprS9kLN7/m4PWdIvQagDxYszau6tte6qa8CdzfVpRA/qUSalftJ53mxKFTKsAzOXJ3sjfQUVlmZVRUvxu5pssfP9raxEFkSe8l67jZkeieV47H3Xr1vkMh5fw7cQIPbMK5821ky2tD5pOrM9ABlcK8mOyoylmOHQcZ6nR93fmrSRBoBFjJg9pZgt82La3s5etJ4NfpsDaXnorqXHD0rYGdhT9MvY68qdUUkkIpnRCSdsYhxo00mhNo+1bZwNV2Piuzl2Is1oqi2oMq5oonuWnKmQgaMy+IUrn0Rzrm9euWiYqVInSV5fHbHN6352qG73/GDVmyxfV0fny5cjex6PiFclLtsKtZR0Y/z3bYpzlDJDq2mRoAFYNXmjmw8+TwgJZPePlukk/tsoZVEgAVg1WbOpozP5wEpS+rxQF3n3cPoeIoQAADEEeWhPPsRv1jmjP/IYAEAgLFUfykjVzRyIcOW08Y/wETcdcUfyT1kPPdew90y89wzB0TdyZU5x5lp5+CZ9WNL+EeiF4OZfTOzPyfTzgvSo5PBkUpIj/VYi5121NM6ku31NtaisKz9bbS9YjaUGSXJcd+gzPPwlFk/oX/zx2/qut6+5rw8k1/vf61PzS4J+mABAABER4AFAAAQGQEWAABAZARYAAAAkRFgAQAAREaABQAAEBkBFgAAQGQEWAAAAJHFH8k94gKTUnDVJCqYu7Ir2GsY90yVXTtBBbEyMUfd39/uIy4tNWXXTlDB/JVdwbJrJxVfRyqIVeEWIQAAQGQEWAAAAJGl/cPcAACgCFVV2RPl7yIXiQwWAABYhjPqKgMZLAAAMBM9ZSWjq6qqisxjEWABAIAF1HWtZ7Dka2OiEXupt9RsyQZn3CIEAAALcN4fNCbaEZjns0khgwUAAGZiB0Z2CkpNcUZU8t30AyxGcg9VcNUkKpi7sivISO4FoIKweaIr//zJ3hlUGMk9VNm1E1Qwf2VXsOzaScXXkQpC5BAYxUIfLAAAgMgIsAAAQB5U16t19cECAACYgt7zPf3oShBgAQCALOj9t9Lvy8UwDQAAYHKdIZH/icLEhxW1EWABAIA8ZHFzUOIWIQAASJ0zd5VyQosMFgAAyEDK4ZSNkdxDFVw1iQrmruwKMpJ7AaggVoWR3EOVXTtBBfNXdgXLrp1UfB2pIFaFPlgAAACREWABAABERoAFAAAQGQEWAABAZARYAAAAkRFgAQAAREaABQAAEBkBFgAAZdq9YezTybU1MiO5hyq4ahIVzF3ZFWQk9wJQwZntf2Hg05lcvbqyJzKSe6iyayeoYP7KrmDZtZOKryMVnM3Dp4eX3758+PQgTvkVgq0p6Lkr1eAKP/YMAInhwIxIZFy1e7PjXuFEPJEr32MASMxh6QIgfzKJJV+QvpqUamdjOgEWAAAFkqd8efrHdOzQSiLAAoC0XFwsXQIUpO30j6kRYAFAWp64RYh4yGBNjQwWAGSCAAsxtPUNQlz0wQIAYC30UQPuP94vW5iCXb26Un3dGKYBAICSqZO9Cq2cI2FipPuP97KFnc0bfyT3kNGWew13y8zMzMwrn1k/toR/JHoxmJmZs5j5/Kk3OyHE1asroquJ6G2rxsVQqrquo6xmd7NLZxBbjHH3ttpex9krZkOZUZK7t9Xjs9jf5rR75Lg/F1bmqjqf0GUGa/dm98OffiC6mppKYul3Cauq4seeUQTudaMsly+WLgGKQHQ1g7ZGJsBCEXjqCgXZiT3XDEDuCLAAID1cM8yAKBZTIsBCCRj5GoV5fF66BCtwQYCFKRFgoQRZjnzNwR3t8uuDleH+zHEDkyLAQhFyPFDmWGbMZiPu3lZLF6KPHPdnyowpEWDBwhUSsDjOo0DmCLBgyfPIfvcuq8t9wGt7XdOzcAYcNzCd+CO5R1xgUgqumpR9Bbviwuwr2KXsCvYaxj1TRu2y7CHkleLmi9rIKVYQy4l5N6jskdzLrp3IvII7sd9vOg5tWVcwRNkVLLt2klnHg9jdVHmN5+6X2kYMOW70kloFsSxuEaIUxV3uA/k9S5gdjhuYDAEWCvH4nNtTV4DX9rrmiZOpcdzAdAiwUAiu9VEg8isT47iB6RBgoRA8dYUCkcGa2Pa6nC5uSA1fX5SjvKeuAEyO02CYqqqEEHXdHZKGz6lmVgI/lQUyWCgIARbK8vi4dAnWgOPGcozoyjklX4TuAJAoegihYHaiS06pqqqMPBYZLBRld1PO1Q/AM27z4LjRV1VVKhhSOmfuZMdVVVPbMu1VOEtlFDukSGMwknuogqsmlVFBzxV/GRX0KLuCKxzJXRSXwUp0822itXOiFZyMHb60zePJSBmxTl3XaubBNxCN2GvYQsZjJPdQZddOFFHB7XXt+WWxAiroV3YFy66dZNdxe11/eF9OciXNjbh97Ttu9JJmBSflCYZEV3RV17X6lHphz+xfRedKZQBnLHaeW5D0wQKAdPFs7Bxo5EH8YUpIPCSXYCSc1GI9oZUMzuTMzjDOs/bZOnjRBwsAEnYQsfIraEWqYVH1ifzT37kqI+xWKAtXoigPezXypOeZ7HftzJN+01BY9w17RVopPIdIBgtF4akr5K5qdpTmFwln8PjIcSO+AQONOkMoTxcu0d7NS+/dtVQOjC8uinL5gp0amXtxaU4hgzWxwp7WTIoniaXyVf7B3PuGR/Zil8pmkcFCUbbXNWcj5O35sb7e6hPIy06NXzJdiueZQfvd8BuFnoXMiYt9FIedGlmzMljkV2bA05qd/FFLZ2AUstjOd8OX7Hxr5mCLDBaKw1NXyNqz+QOE5FfmwHEDsTGSe6iCqyYVVUHXxWhRFXQpu4IrGsnd7oNVSn4l9c03upFTryDmxUjuocqunSiognI897u31fa6kQ0upoJtyq5g2bWTjnW0MlhCCHEQu5tqf7v8k+djpLwR/b8DESjlCmJ+dFdBiYq43MdKuTJYYiNcUxEVxw1ERR8sFMjIXQE5cWWwtq8ZDWtyPK2JuAiwUCjORsiUM4MlyK9MjlH0EBcBFgrF2QiZcvbBEuLxeeZyrA6j6CEuAiwASElLBovRsIC8EGChTIwbhFy1ZLDEhh5CQE4IsFCmMsYNwhrRB2tB9MFCPARYcKje3S1dBFP1tmeRGJd5IXJL9d5eK1O9vavaBqVsyWAxnvscOG4gHkZyD1Vw1aRGBRO8Vh59ZbmuLbigjfZvPAWO5G5lqjwjuUu552Uz2HybUUe/DCqIGcUMsPa3+4LHsS24alKjggnmyXse9bbX9eNjo8/Kurbggg7av/HIw0sqdYzCylT5RnKXMs+vpL/55Hhjg/u6pV/BkSrN0mUx+ctmvDtPRRI8kSIBCV4o999VGdVmGdNksArUlqlqz2BhDgf2Xgc7EJFT6nr5UZ07y2bMMFt0SB8suCR4fOkf88lRbbK+4s/SNBmsArVlqtozWNvr+oJnCSfGccOj1ixdFlNn2Yx3Z6gIARZcEjw7Dov5xvWowBBksAKRwUoWx40mZ7JK/qmyQTPffQsvm1FCu8DTIcCCS4Jnx0HHO37BbQFksAL1z2AJIX76ub64IL8ysQMD6Q201M24NHHygUuCZ8fBu2qCdSkbGaxAQzNYuT9LiLK19XxaSl3Xzi5ZM9zlJIMFlwTPjoNPKhvx4X0S3/O1IIMVaFAGS4hj29ITazrb6/rzF1p4iAT7Zi0owRMpEpDg2XFEBuspZjnQhQxWoDF9sHjSbWI8g4zxyGDBJcEjy9CYL+VngmKNmF/d7BIaOf2UwUqqVNX7Dx0ztGwLe3qvrabGtdfHbT8uYdMY7756e3ec3pXB2l7Xj8/iIr0v6YD9WbZMOvuJsobjBqYWfyT3kNGWew13y8wLzNwVzSxQZtfpJMWm6zVzrHZ+cSk2qVRwK+ODTVAmJnDJ+rEl/CONvw++PObuZte6Lazp28euW3j6zCpa0ltDLVPfqzenJQe02+UL8fnLNrwY6e7P7fvJ8vvzJo1i2DPPfofBeGBQSmQcrJTL1hg6Yozt9TbWorCs/a0Qv+yXLoVJ3PqK5H+3ruvttdjfRtvbo4jYzuJ629kCs5ElEbf7BEvlm6FlW9jTe201vTX0JYjbvfxXn1MuWYQdS/e3Yv9LQnv1sP152f2kc71JtbDkaWf9hP7NH7+p63r7Otp5uTOEsCOKuDFGxLJNUbBf73+tT82u1pJelhkpKKkPlhAi2R4Vsdo5qZGTzn2w0iuVR3AGq99WU+sNyGAdpye1NXsZsD+ntp/YCj5u9FFbiSJPZDOzZMtGHyy4FHdMkT0qkhOrnTufO5uTeoowwVJ5tG0Le3qvrabWq7fGxnpXaP3Ww9pte11vXydxFjkbsD+ntp80bV8Xfdzoz5M3sif600sLlm22giV4IkUCOKbMgwzWbMhgzaDIDFaCEjw+w6XIsxZG2wghRPXurn69lf92fqJ6e1dfb9Wn/HOKjbDnqd7eiefH2vo5ejm/2FxU7+7EQci16GsMJMe/Tuuiv/n961sj9Sl5bq7efxBPT+L5UfZ5t9vKuXzZqvJTIVvwOP9pC6qted46h/M8YnNR3ezEV1+LL5/r273ao8TmQhye1Dzn1/q/mwvjU/beaNRLlUG1iXh+FF99LZd/bJ/TGuvX2/OUw+mZvouL+uefhHzqUJVKLlmWc3NxnPP0KVV31eaNtb+4PLaAtiefY6nTXn0sp1pysIsLsbup9rdp7NVdJdf3wHNrPH4WX32ttqwxjzH/cZ73H+Rmaiz8Zqfv+foWbOyfAccoXfrHDSSLDYV2vUaMdN71aJuzbR7ntftxfuspsJ4779MhvSs/ozzjf29R5gM22v0mfcnO5ausSeAWPFhrPGjThWis/fAkXlwe/xX6HqVFVHLLbppLltM7czlGvYwyyHppcdJ5jUb57X3y8GTu/8cpzenGv2ZJLo//niIzc08+l+00T09PB3H5ou+HJtPrPqxqebWNnPMY83uofczYCs6tEyyD4wZSRR8stOs1YqTz+Ng2Z9s8zt4YzvOf6H2Ukb9LmNao7kY7DDtu6tGMzIXYLeaJlVW/n8AtuHFGEtaZTO+JtbkQauwGccpOGeVUr9Wc6lP+uovmvmecTdXaD1b76OW3ewLJeEi45tSn6//qbShf6//qGTs10IO+9kFbf/u6vrhIZszxXvdhZd1lzrUt+rHn91B7jvyUlptsTA8ppyaD4wZSxYaCi3113mnqDJa9qw7qUZvWqO5RMljCOHMsncGyy+PMYJ3u5jSWI+fX5xHevTEwg6Vqp7ePc73nalqZKkeOrfmv3oay5C8uzTUamblN//Z3SuRAPiyDJbStbM9jzO9hZLDs7TW4hRM/biBVZLDgYl+dd0o+gyVOzxJ+eF8lesU/+LipnzkWz2DZ5fFnsPTlODNYnr2xVwZLNNvHud5zNS/M9fbNYIlmBsuou9F64e1v+fxFXGzSGHN8QAZL3+LOeYz5PYwMlr29hrawOm70+9h0Eomn0SX+SO4RF5iUgqsmOUYKLiuDleIWjJrB2j4+io04Z4YSyWA5+2Ad2jNYas7mp7aPj7ubnTmK+oAMln+952rGy2C9aGawDq0ZrO2Xz43WC3P5QjwlktLoKsb2uTlWhbHF1XTR8nqpDFawmQ4yiWxudIkZYO1v93vrEbBiFFw1qVHBEjNYsoLb6/qnn2v5ZNDyeayoGay7y8uCM1h3l5f72/3dpREGNeuVeQbr7quvG60XRg2I9eF9tXAeq6vkd8ZYFZlksIQQ2+v685fuFp7pNEEGKxNsKLiUmMHSJXrFPy6DdVpCYhks+mDN0AfrXOwRnx0v5Luvvza3uGseY36PiTNYGWUKkQj6YMGlxAyWTl7xyzzW8KWMFzWDdVxCoRks995YVgbLbL0+tq/rpychln3eLeS7r7/OJ4MlmpnC3U1Kxw2kig0Fl9IzWEK0x21zIoNFBituBmvZ7GzRGSzdwmOPkcHKRBXrF3l2N7vieymtxN3barfZn8c8lOMf6qMgLjLlcLr6d86jjVrer7LvqouNEEL89PPcIzUf29lfr1jts8j2urjQR05v/ZQxT8i/fcvz5fMxgpmtnT3j1MvyyO5Wet1liwkhR5nv3oFa3L2t5GI+fxFzjvA+8LihWuZU92j7oWpt7zwDjht3byuxERcb8XQQ84/w7mvn//cf6oT+8tuXD58edm92Qoj9L5yap7V7s/vhTz9cvbqSzS4nVlXFLUK4HIQ4PAlx+tc5Rcw4RV19+j81wCGBfhWHce1zeAptn3mm6NP1DETbHiXa5zHqqH+qVwlVfkgux1la/z6vXm/at9ehOcWdrTmVR5/HeB1jh1xshPe+W0fPS8XdDzfBn+prI8TimcK2ejURWs3m6tWVPZFbhHA5HvWOV3jV+w/i+bG+3gf9zuDjZ/l7giG/rNf2+4Oi+Xth1c1O3mc5/hqd9TNkg22vayHE3bvqw/vq6SAuNgukssTzoxCXx9+we348//rezU68aPx6mj5FZ/wWnj79/IuB2pIbn5W/4Pb8eF7XzU79LqFT9faufu3eBOffgxPHTEz17k48PRlLluUR4tJYjv7LhsZWrm524uIiZI9ytM9p/zn1+Lk8toZV98an7D1Q/s7j82N93fu8pf9O4rEFHj+f1n769/TdGUPu0uK0V8+cx9KPG2qavR8K7Tc0j3U/XSeo7a72JX1POLeedtxo+15MRGWtPrw/HjfE4dzsczB6BKpfINU8fHpQ2RTyWNORbSvp6SuJAAsuRk/eQ7M3jJ/evyRE2+/NHZrzxOs/4SSvR5e5KrX77hy015I9RXewciT6p+wlC2u6vuTAXwB0stdiZG7OS/D87mRLOUOyDs6y2X2whFbrHnugd34/4zull8QoVVRz57EC90PRbAe4M4FiAAAeWElEQVTh2u7OPdbel8TQLRLD8Ygx84nU7gGpH0OaZFy1e7PTQwFE5IlcCbDgYvQP3Vycf5G3k/6EVIi235uz77DIXhoT7LPykvTuXbVA79GLi8ZdIf2JKv2q1J6iM7aXPl0xntXSp6sMij7Fw9NK8rPOXvD6kg8tazGiEGPJF1/7SuUpm94+pwzWuTyeVtXXrjJYw/ZAu3f8uSSXjVJFIvfquZ93C9wP9TmNf/U57dY+WMsRAXvsNGS2e4HjhtFzX+1LTTKJJV+QvpqUamdjesyTlRzEttSu7sX34m9U0M5gteUVbFNksGI8AdS9BRdJXxn9dYZlsIQQG7F9fHSPw2kvWVjTo2ew9O0VI4O1FUJ8+dy9EZ1la+zPwRks3YvRGaaADNb2efji2ySVwdo+P97ZGSwj7lRyyGAdnUo192miK4MlT/ny9I/p2KGV1HyK8Pc+1zrfNW45Fx9/rMf56bbnR39fnNl09v2K4nglOtfzQXdvq93zdnyfG6F6aM3SSiEmKk9Irz73B899rRz7c1ufM2f5Pb0GO8rQ7INlrLez39tg6jlZOUrWdL2Fhu3Pg9szHbKFZQ9OMf3zyJ52rqpowwJgvKqqwpIMMpbqFX4hawf9CjsB8+SWTlfestfqHGJdeYfnF+cxUXkG7436eFTOd53ayh+lD5aYLwdzPPfbd+6iG1aLxfNPkagYa3I9W4wM1tTaMlgBu8N3LRHx71XrW5ieenpFbCbItbTf11/GLIet8+NXb6uLC6GeK1T/xm/nWH1u2votLWWi8gyOD/R+Ts53O/tgmUvrz7772avf21CqJ9bli2N2Vh/7TU6PltMa1jJRe57NTx0W7t5Wnx/TOm609Q1CXEP7YPlDKGKs5Uz79Mo6M1hN+hOFU+W0yGD1QgZrKBldKSrXErmH1rozWGIjLlM6buijBtx/vJ+gHBBCiKtXV6qvW/9hGoiikqR+FevpYF4zSaNGdVplBksxLuiPV/yb1nYenkckg9ULGayh7BzV7qb68L4yclpC25+H7NWrzGApRlu1HTcijJsV0GLqZK9CK+dImBjp/uO9bGFn83aN5N7Z74qOWYuS31Xzmmn8qE7yCDv4ifTols3NHBzteZ7ifC49EBmsXkZmsNr25xVksGyXL1qPG+bzfeFWnsEytB03xn8vgltMjn119eqK6GoietuqcTGU0edPkluLsq+Zzh0C3lX2takzy2XmY8TaM1gG57Xm3dvqp9PoWRcb8STEh/fHiw2jVeXTW+52JoPVCxmseOy9Wn+K9vMX8fVXvqxtzP25lAyWwd/CxrOHotfxudAWy9r9x3s7iuW3CMtycLz2ZV/sKfr4dWSwPKyRftpa1ej70piHDFYvZLBmcBBCy2+FHjckMlh+zWOy/nq6diZ3NYO2Rh53/iR9lRj9mqnXPX75/Mv+tr57V+0OezJYnVSm0N9JxXhKS+W9xGkEoDilIYPlRwYrQHh3q7t3ld25c/j+vJp8TPgxWR037t5W+qeOT4OupsVyNyKDZUVXu5udHMy9SAVX7UQb5LDEDNYiW9B4estsz6gZrO1jMofdCTJYu5vd9vlx4EbMJIOVzUFmaMu4K7h0ZBlRrC14frpz45peUIuVjZHcYSpgbOUsFNzO6YwpH13BW22kYS1De/blaTF9JHf5FOHuzY5fIZyH7IOlj9RgjeTOLT9IXCHNo9R2Tqc32BRK3Wrj0QdrHrRYJujkDhfu8c+j1HZO5M7yRErdauPRB2setFgmCLDgwhXSPEptZzJY60QGax60WCYIsODCFdI8Sm1nMljrRAZrHrRYJgiw4MIV0jxKbWcyWOtEBmsetFgmyr7SxFBcIc2j0Haur8t8hFAUXbUI+u/PtOcQhR43ykMGCy5cIc2DdkZJ2J/nQTtnggALLlwhzYN2RknYn+dBO2ciZoDFSO5Za1SwxCukFLdg1HZOsYLxyMNL8XVcugjjDBvJvSAzVbDE43ORYvbBKnsk97JrJ4wKlniFlOIWjNrOKVYwnrJrJ2Vfx679OfsKdpmpgiUen4vELUK4cIU0D9oZJWF/ngftnAkCLLhwhTQP2hklYX+eB+2cCQIsuHCFNA/aGSVhf54H7ZwJAiy4cIU0D9oZJWF/ngftnAkCLLhwhTQP2hklYX+eB+2cCQIsuHCFNA/aGSVhf54H7ZwJAqxQ6xrBpcQrpBS3IONg9UEFU8c4WIyDBc0yAVavvTCRmXtJpMzDK9h1hZRImbPfglHbuZdENgoVHCyRMvfan3tJsYJRJdLOmE7MgUb1PaD4AeUKxxXSPGjnMOrYIl9weEkU+/M8aOdMMJI7XLhCml59vV26CNmQx5bdzY6DTLLYn+dBO+ekjmR7vY21qDStp4Lidi9u98sWZgrr2YKlooK5o4KT0k/o3/zxm7qut68Lb/B0/Hr/a31qdkkIUcn/jcfFZTGqt3fi+bFmawJAPqrqfEJ/+e3Lh08Puze7/S8cyedw//H+6tWVbHY5paoqniKEC/f4AQAYgQALLvTBAgBgBAIsuJDBAgBgBAIsuJDBAgBgBAIsuJDBAgBgBAIsuJDBAgBghJgB1u5mV/BPTRVcNYnfIsxd2RWUh5fi67h0EaZFBbEqjIMFE+NgAUB2GAdrQYyDhWAlZrAAAJgNARZc6IMFAMAIBFhwIYMFAMAIBFhwIYMFAMAIBFhwIYMFAMAIm6ULgOTU19uliwAAQN7IYAEAAERGgAUAABAZI7mHKrhqEhXMXdkVZCT3AlBBrAojuQMAkD1Gcl8QI7kDAADMgQALAAAgMgIsAACAyAiwAAAAIiPAAgAAiIwACwAAIDICLAAAgMgIsAAAACJjJPdQBVdNooK5K7uCjOReACqIVWEkdwAAssdI7gtiJHcAAIA5EGABAABERoAFAAAQGQEWAABAZARYAAAAkRFgAQAAREaABQAAEBkBFgAAQGSM5B6q4KpJVDB3ZVeQkdwLQAWxKozkDgBA9pwjuQshGMx9ars3ux/+9AMjuQMAsAqEVrO5enVlT9zMXw4AADCdh08PKptCHms6sm0lPX0lEWABAFAmGVft3uz0UAAReSJXAiwAAEojk1jyBemrSal2NqYTYAEAUCB5ypenf0zHDq0kAiwAAIrVdvrH1AiwAAAoFhmsqZHBAgBgRdr6BiGutnaOOdCo/qd/0NFeo5IyMzMz88pn7nV4ma4YzMzMKc+sDzQqmqMG3H+8D1wR+lIjYBnDNFTG9hiDkdwBAFiKPZK70EIr50iYGElvXjvAYiR3AAAKJMe+unp1RXQ1Eb1t1bgYCgEWAADAcM6bsARYAACUidzVDNoamQALAAAgMgIsAACAyAiwAAAAIiPAAgAAiIwACwAAILKYAdbuZmcMuFySgqsmUcHclV1BeXgpvo5LF2FaVBCrwkjuAABkzx7Jffdmt/+F8/Ic7j/eG4O5M5I7AABAfARYAAAAkRFgAQAAREaABQAAEBkBFgAAQGQEWAAAAJERYAEAAERGgAUAABAZI7mHKrhqEhXMXdkVZCT3AlBBrAojuQMAkD1Gcl8QI7kDAADMgQALAAAgMgIsAACAyAiwAAAAIiPAAgAAiIwACwAAIDICLAAAgMgIsAAAACJjJPdQBVdNooK5K7uCjOReACq4TlXT0sWZDyO5AwCQvTRHcndGVLECj3Q4R3LfLFsmAABQJBld6eGUnKLHggUjwAIAAHOo69rIaRl/qsDLCM7aYjWRcD6MTu4AAGAqRteruq6NsMmYOXCZfT8yPzJYAAAgPj1f5Uk4eeItJzu5leY9RwIsAAAwCRn3GAknFQx5QisZnMmZ7fuDzo+khgALAABMyAik9Bgr/ThpMAIsAAAQn515Mjq5G/cNewVbCd4TNNDJHQAATKWzQ3pbqKRHXfY8eu+uNNNgjOQequCqSVQwd2VXkJHcC0AF18boh97Wz73vIO/GYu0FJoKR3AEAyF6aI7mL9pGu7Hft/uyeZw+TGgeLkdwBAMCs/AGQ8a7/z/DFpoA+WAAAAJERYAEAAERGgAUAABAZARYAAEBkBFgAAACREWABAABERoAFAAAQWfyR3ENGW+413C0zMzMzr3xm/dgS/pHoxWBmZs5iZiSCkdwBAMhesiO5r4FzJHduEQIAAERGgAUAABAZARYAAEBkBFgAAACREWABAABERoAFAAAQGQEWAABAZARYAAAAkcUfyT3iApNScNUkKpi7sivYaxj3TJVdO0EFsTKM5A4AQPYYyX1BjOQOAAAwBwIsAACAyAiwAAAAIiPAAgAAiIwACwAAIDICLAAAyrR7w8gRk2trZAIsAAAKxBgNs7l6dWVP3MxfDgAAMJ2HTw9qTCaZXyHYmoKeu9IHwZJiDjQqX5Q63GjxI6lSwdyVXcHijzCi9C0oqODE9IFGRfN8z43C6ajI1QiwKmN7jFH8NwcAgGTZJ/SX374UQhhpFUTnbOeqqrhFCABAgeQpX57+MZ22EJYACwCAYpHBWgoBFgAAxSKDNTUyWAAArAh9sObR1s4EWAAAlEZ/qO3+4/2yhSnY1asr1dfNiLEIsAAAKIo62avQyjkSJka6/3gvW9jZvIzkDgBAgeTwV1evroiuJqK3rRzcVX+XAAsAAGA4503YmAHW7manRlsuT8FVk6hg7squoDy8FF/HpYswLSo4P3JXM2hrZEZyBwAge/pI7rIP1u7Njp8gnMf9x/urV1d6P/eqqrhFCAAAEBkBFgAAQGQEWAAAAJERYAEAAERGgAUAABAZARYAAEBkBFgAAACREWABAABExkjuoQqumkQFc1d2BRnJvQBUEKvCSO4AAGSPkdwXxEjuAAAAcyDAAgAAiIwACwAAIDICLAAAgMgIsAAAACIjwAIAAIiMAAsAACAyAiwAAIDI4o/kHjLacq/hbpmZmZl55TPrx5bwj0QvBjMzcxYzIxGM5A4AQPYYyX1BjOQOAAAwBwIsAACAyAiwAAAAItssXQAAAJCKqqqc02UHL/mu/brXwu2PGNP1/mRtawz8yILIYAEAgFS0RXhxPzIDMlgAAKChLf0zf1poQEkWz11JBFgAACCI/+6byiQNDnHUEtSKOu8qhnykrWBG6ituZEaABSADaqBFxtsD0qQHK3qPqMW1Fcy+sRi32PFHco+4wKQUXDWJCuau7Arub/fyv6ULMqGyt6CgglmpmkLmF0LUJ2JovygV36jljPxIZ8H0t+JiJHcAALIXayR3Z2AU+Exf26eMhfun248HetYY+BFnwfS3RsZCzpHcuUUIAEAqEnkgLp0bfNNx9t+KuHwCLAAAljfyHJ9CZJZsWOZ/FFEPsyJWgQALAICFGaf2XtFSOmGNqkXnw4aDKxuxYHr3rCmKQYAFAMCSjMfcxnx8Kep2m3+kBns2/S39z1jDxHcWbLrWYyR3AAAW5u+R7TR7GTvoReo7CmjgZ3sts3Ph9qfogwUAACYxLFgJ+Wz4bCEhkZ2pGlCwSeNUAiwAAJbnv1eVwn1A9EKABSADjOQOIC+M5B6q4KpJVDB3ZVeQkdwLQAWxKozkDgDAkuQgAm03AZ2naf/I6WNGcscAzpHceYoQAAAgMvpgAQCQOjq5Z4cMFgAAQGQEWAAALC/BsUMxBgEWAABAZARYAAAkgSRWSQiwAABYkj5Gg/07g1VV+Xu4p/nThOApQgAZYCR3rAoBUwEYyT1UwVWTqGDuyq4gI7kXgAp6yCQWYzGUpGMk98BNXTOSOwAAo42JsRjJfSnOkdy7bxF2pimJtwEAiGLwzUGyX6mJ1gdLT1+xmQEUoyPNz+EuK2xNzCZyJ3e5d9I7D0Ax2g5rHO5yVPDWJDpMTcwAS/4eeMQFAsDi5GHNOL5xuMsUWxOz6RFgGbGxsTM6YuffrSnfsQf3YF+M0HxACkgVlCT61uTQDSk0wJJ7TK39WVk7zfkKwA6t9OmLhFnOIsmSGG9911ILf7GNqo2rqVpx3ZxYWROn1hZV+6Pt8OV4Zq5b/gQWIZ+iV0e5KRIezjP94pkVo1T2GJj2xPDleKrctl5/eQJNtDXnOXT3PfxiKaEBVo9N6IxL9Im/V4ulsuz12oGRLF7b9OkZX1H1zaxPr+3QdtKS2FF1SLQdshwAtsUjKp0RP8mBmjyx0YDlCFeV2+b3L2dZcx66k6gwugzpg7VARkHFZ6u5yah/RcXpm1lb1y4AsIgBYdYacOiG0nsk947oSs9UfVe3xkNt9xA7Z+71wb78dzb1P+UU9SKewMWFr7UK/s9WTzAKWmX9WTVfADDoA3wbg31XTdFXHetH7sYsp61edjvYr8X0TXRcS9TZUIZ+Gax+uasoPa7i3qoz4r+2tzzT1Z/6iwnyaql9D52bfnx0Zb9YS4oSaKEHASGDNs12vyzWQAb2cjxVDomuwtc1wy3FqQ/dM3cUwRg9MliL9TXWw5fBoYxMp6n/hCsx1tlDyyjGjPcrjbRzrw8G/ufhia7Cm6Bt/rrncoBS1U2i5w24kVkimzGDmCC68lc5+phVsRJyPdYohIgXdVXaATO1i3DYQgOsxaIrJzvbNP5WXVu0lECvrzFfUeMmoP/PtiWIlk3ft2mWb0qgICoiGX//q3ZR706XuwopWK/pztlmuEXoXrsQYoLoSi08ZMm7N4X/wHYK2hq5Xx+szl478bVlj6ZeS+e6jLf0rFi80Sjq2F/RvuaJrmrXn5X2L5EZ4DQm4xUo3+hKzTx1EzlWOsGhuy3978EvPc/m6tWVPXGCYRrmofd8CklfzTAElxzcIWp0JUZ/P52xS9ufBiO4CY91xkdFtRbEJ7fvAdPoG4LECn3CVxG+Rv8H1Z9TV2GGJrIte1UsPXx6ePnty4dPD+KUXyHYmoKeu1INrnR09wvpSSfnOfYcbBu9Pfqo7r1GAfV/pNf0zgFFx/V5V6vs/IrOcMBwrt1ZsM7uWc75OwM4OnIiKZU2BNRE52wjv2JEJMIKStrmn6g8+lrstzx3FcOX0/aR8OmBTRR3a8556G47MBoV0c/33CicjopcjQAr6HkKTxZBf+u8qM6BRkWkTFKhg2M1WrVlnqIqDGRihgALs4m+NWc7dAcGWEKIl9++FEIYaRVE52znqqq6bxGq3cXOUix8gCkrrnKya8iTIwCQuEUO3XXz93/E6ZQvT/+Yjh3Cyrxpj8hdhedtOS13EsvOYK0gMBrJ/1Wk+YD5GacuklhZ0zdfxE053aHb3yvjPBu7ZRrkhui9MTyJK3PTRu93tTL2d5XmA5ZCgFWSiQKs4wKtKXPuKIv064fS6P8Xecdi0wIoS/ThLrEg5zjy5W3EmUf8gtLYtabYsdi0AIrR8ag1h7usOAPl8gIsDBN3Z+j3W4SB2FkBrASHOwBOo4K1f3zPpVs/f/mnr7V51qMv/+PHtGdftGdctGdctGdcDN9gSyKDJUOrv/4eqxir8X0lXGEWo5UM09ZutOcwtGdctGdctGdctNvUhgRr//i+UqFV/Z/fRy5Ruap//6d88ffvGjGWPvzr/cf7BUqWJ/XbT8b4ubTnMLRnXLRnXLRnXG3tuXILZ7BUdKVCq9/+8LdYpSnYj//7H7LFVJglqZ1bHRqcvxkJw/3He9liRnPRnsPQnnHRnnHRnnG1tSfi+pdhH5Oxwm9/+BvRVSC9rf76u9l9Tf5Q1NWrK3b3QHpbyZ811d+lPfuiPeOiPeOiPePytydiGRhgYTBuqsbFTYG4aM+4aM+4aM+4aM9JDQ+wyF0N4Gk0rr0G8DQa7TkA7RkX7RkX7RkXjTY1MlgAAACREWABAABERoAFAAAQGQEWAABAZARYAAAAkU3yY88A0Kmq3D9mOunPJ8uVylXorwtAewJJySDA+vHPP+p//vY/vy1VkjIYR2GOhiPRntHF/bUK0J7RtcWyov0I4IlE2UClSv0WoRFdOacgnH1c8Bwp0In2HK9ukhNpxsFoz7ywadIRPdJNOoMlYyk9ZSWn/PjnH8ljDWAn8OUUrp+GoT2nUNe1J2y1G1af2d4WzrdWhfaczuBGoPVWIukAy/bb//xmZLDabiAawVlbrCbWfc/RPvi2HUbtnLZoOf6u+dhBe47nTwoawavd2votGOdba0N7LqjtW6y+72oGuq8ta6L2zyDAMmIjZ5CkTwkJmPQPri0fZuxJnsOrCD6Meg7ZxaM9R3LeIvFEovZZvy0IWOcNMtozEca3eMGShEi/hJOa6BibdICl56s8CScjTdXJTm6tJMayL5iEa8fqexj1HLLLRntOwVnTkD7F+gcJBRTaczqeWLYzWlXvJpK7WrwARUo6wBKnMKgt4eQJrWRwJme27w86P7IG9rddP3l7DqPyQCBndh4R1nnkpT3HM1opVjS5ngY00J7p0A8FNOAKpR5gSUYgpcdY64yTRvIcgjkKDEB7RqFOQnZM0DdECMwflI32nBpZH/glHWDZmSejk7tx37BXsLWGe4IGO1NiXFeNOYyu8FhDe0bXdqFv9BMyOrq1vbXONtTRnsCCUh8HS1j3B+0Z2kIlPeqy59F7d60qDdbZ9bLtMNp22DUWJe98RSlqFmjPKdh92lQ7OO/AtoUR62w9G+25CLuPJlYl6QyWylf5B3PvGx7Zi11JNku/ZWBM1//seyywF7uSK13acwr2jS09DWPf6tKbt63Li97jberyp4b2nI7ngqrt4OBf1MrbszypZ7A8zwza74bfKPQspGyeZ9zsd8NvbK32PgLtOUZd187a1SeeKfZbdmvr0+0XngJkivZMSuC3mBYrWNIZLMkfADljrJDPriqu0vm/z86YIOSzqz1M0J7A2gR+PdtirPDjALKWegYLAAAgOwRYAAAAkRFgAQAAREaABQAAEBkBFgAAQGQEWAAAAJERYAEAAERGgAUAABBZcgONtv10IHTOn2iVL+yJE41i5/xJjfXw/zyO/4PFNxf7ZwrYRYFlJRdgIdyCx8GV/3apXf3AbbGqdmP/XBC7qF9bNWvrJ9gHXAYMvnKY/4OYFAFWlurmb686zfCVW+f3uS09w3W/wv65LHZRIAVJB1jqdqH6/Wbj55z1O4nGbzwbNxn1j9h3IZ0LzIg6nnp+4r7tfoFxLA65uaOmOD9rzGwUz/lCNC8WRW6nRmc8EdJuba1tXDpn2iwK++fi2EWd2kqbVy2QrAw6ueuR049//tH4057H+Snn65B3y+A5toZ/0P8R492QNRoLD19XCowC13XtPOuL0XXJq1mGYf+cArvoYEbTOd8dU9Oqqdcqxq8ds0k6g6U4E1d2MKTyT86YyfkpI5slA7gs8lgh+YC232zvdfbSPyVXZ1/XOi/07bLZRXUmBhI/dujX684L9/B2C1+jaG/VNLF/LohddDpGNDm4v5QxxRP7Br6FBGUQYBnhjjP6cYZWzhn0G45KqYkrxXPq0k+EzmNr+OlEfdB5P6Lt7OWZIVn2idY+2MU6DftbtQzsn9Gxi4YwStu5idsC0wGr9l9OOAPWiGvHPDIIsAIVHySNlNeBLwvGIZKD3Rjsn1NgF53CyH21M1PrD1j5pmSkkACr8+6hXxb3BG3q4l6cvpP6FN2YexwckQ12HiUwI7I27J9LYRcNtFQLECStRAad3MN54iRPd3jj3WIyYZ23PIzpbX0v9M4c/uOC3e2jYMbNF88Mne0WvpzepUwY++fU2EUnUjf1/bh+OTHg4yPXjjkVksGSnLGR6nQV+G6m2awQfQ9/6qrXSDCEzOmZOXfOygpXYr+t3ey+FP41rqFVBftnPOyik2rrFNWL51PG8qdYO+ZRSAbL2RHeGTPZ8ZP/3TI4u+uGnM+Muwx9V1GqXh2iPW0Y0mjhmyBf7J/RsYtOwehgLrz1rSzOdz2fNVbaa+1IQXIZLE+4M+zPkB83zDeu6nufJfDPzrfCJ4YUMseTX2chI26ILBrEif1zQeyiU6hHj6paN/vD1daAJp5VjF875pRcgDWRYnpWAQBGCs93hl8kDJ7BzlFFuaLA4gq5RejhHzcLAAAgulVksAinkCOuSpE4dlHAo/wMFgAAwMwIsAAAACIbHmD9+L//EbEcK+FptN2b3ZwlKYOn0WjPAWjPuGjPuGjPuGi0qQ0MsKp//2fccqyHs+n2v+znL0kZrl5d2RNpz8Foz7hoz7hoz7ic7YlYendy/8s/a/F99dffhTjlY377w9+iF6s8eu7q79+Jv/zz2Dn04dPDy29fPnx6EKfrCQ4WIfRrL9WAgvYcivaMi/aMi/aMq609EdeQH1f/xynAEkLU//l95BKVS+Wu9ABLNPdvcrbh1JHUOEDQnsPQnnHRnnHRnnG1tSciGhJgCSH+8X0lhFBhFgL9/TshRCO6kl5++1IIwV7eV1u70Z7D0J5x0Z5x0Z5x0W5TGxhgSTLMQjg7tNLJ3R3h/IcG2rMv2jMu2jMu2jMuQqup/R+Spioho7TuMQAAAABJRU5ErkJggg==" alt="GW Instek DS000A Capture" style="width:100%; max-height:330px; object-fit:contain; border-radius:10px; border:2px solid #38bdf8; background:#fff;"/>
+          <div style="margin-top:0.45rem; font-size:0.82rem; color:#94a3b8;" class="mono">DS000A.PNG — GW Instek | 50MSa/s | 5µs/div | CH1: 500mV~ | CH2: 20.0mV⎓</div>
+        </div>`,
+
+      oscilloscopeBreakdown: `
+        <svg viewBox="0 0 500 265" width="100%">
+          <!-- Screen Frame -->
+          <rect x="20" y="20" width="460" height="200" rx="8" fill="#0b1120" stroke="#334155" stroke-width="2"/>
+          <g stroke="#1e293b" stroke-width="1" stroke-dasharray="4">
+            <line x1="20" y1="70" x2="480" y2="70"/>
+            <line x1="20" y1="120" x2="480" y2="120"/>
+            <line x1="20" y1="170" x2="480" y2="170"/>
+            <line x1="112" y1="20" x2="112" y2="220"/>
+            <line x1="204" y1="20" x2="204" y2="220"/>
+            <line x1="296" y1="20" x2="296" y2="220"/>
+            <line x1="388" y1="20" x2="388" y2="220"/>
+          </g>
+
+          <!-- Highlight Boxes -->
+          <rect x="70" y="40" width="60" height="115" rx="6" fill="rgba(234,179,8,0.12)" stroke="#eab308" stroke-dasharray="4"/>
+          <rect x="130" y="100" width="35" height="55" rx="6" fill="rgba(244,63,94,0.18)" stroke="#f43f5e" stroke-dasharray="4"/>
+          <rect x="165" y="40" width="85" height="115" rx="6" fill="rgba(16,185,129,0.12)" stroke="#10b981" stroke-dasharray="4"/>
+
+          <!-- CH1 (Yellow - CAN_H with RC Decay tail) -->
+          <path d="M 20,145 L 70,145 L 70,55 L 130,55 L 130,105 Q 145,140 165,145 L 165,55 L 250,55 L 250,105 Q 270,140 295,145 L 295,55 L 360,55 L 360,105 Q 380,140 405,145 L 480,145"
+                fill="none" stroke="#eab308" stroke-width="3"/>
+
+          <!-- CH2 (Cyan - Noise/Clipped) -->
+          <path d="M 70,130 L 130,130 M 165,130 L 250,130 M 295,130 L 360,130"
+                fill="none" stroke="#06b6d4" stroke-width="2" stroke-dasharray="3 2"/>
+
+          <!-- Labels -->
+          <text x="100" y="34" fill="#fde047" font-size="10" font-weight="bold" text-anchor="middle">1. نبضة سائدة (0)</text>
+          <text x="148" y="175" fill="#fda4af" font-size="9.5" font-weight="bold" text-anchor="middle">2. ذيل RC (نقص 120Ω)</text>
+          <text x="208" y="34" fill="#6ee7b7" font-size="10" font-weight="bold" text-anchor="middle">3. تتابع بتات 0 (6–8µs)</text>
+          <text x="360" y="175" fill="#67e8f9" font-size="9.5" font-weight="bold" text-anchor="middle">4. CH2 مقطوعة (20mV)</text>
+          <text x="250" y="242" fill="#94a3b8" font-size="11" font-weight="bold" text-anchor="middle">التشريح الكامل للإشارة: سبب عدم ظهور الـ ID (0x425) وكلمة AHMEDESE</text>
+        </svg>`,
+
+      heroBus: `
+        <svg viewBox="0 0 460 265" width="100%">
+          <line x1="35" y1="130" x2="425" y2="130" stroke="#38bdf8" stroke-width="4"/>
+          <line x1="35" y1="145" x2="425" y2="145" stroke="#10b981" stroke-width="4"/>
+          <rect x="20" y="120" width="16" height="35" rx="4" fill="#f43f5e"/>
+          <text x="28" y="112" fill="#f43f5e" font-size="11" text-anchor="middle" font-family="JetBrains Mono">120Ω</text>
+          <rect x="424" y="120" width="16" height="35" rx="4" fill="#f43f5e"/>
+          <text x="432" y="112" fill="#f43f5e" font-size="11" text-anchor="middle" font-family="JetBrains Mono">120Ω</text>
+          <g class="packet-move">
+            <rect x="330" y="122" width="52" height="30" rx="6" fill="#f59e0b"/>
+            <text x="356" y="141" fill="#000" font-size="10" font-weight="bold" text-anchor="middle" font-family="JetBrains Mono">0x425</text>
+          </g>
+          <g transform="translate(65,28)">
+            <rect width="100" height="52" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+            <text x="50" y="31" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">ECU 1</text>
+            <line x1="50" y1="52" x2="50" y2="102" stroke="#38bdf8" stroke-width="2" class="flow-line"/>
+          </g>
+          <g transform="translate(290,28)">
+            <rect width="100" height="52" rx="10" fill="#1e293b" stroke="#a855f7" stroke-width="2"/>
+            <text x="50" y="31" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">ECU 2</text>
+            <line x1="50" y1="52" x2="50" y2="102" stroke="#a855f7" stroke-width="2" class="flow-line"/>
+          </g>
+          <g transform="translate(175,188)">
+            <rect width="110" height="52" rx="10" fill="#1e293b" stroke="#10b981" stroke-width="2"/>
+            <text x="55" y="31" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">ECU 3</text>
+            <line x1="55" y1="0" x2="55" y2="-43" stroke="#10b981" stroke-width="2" class="flow-line"/>
+          </g>
+        </svg>`,
+
+      mcp2515ModuleDiagram: `
+        <svg viewBox="0 0 500 285" width="100%">
+          <!-- PCB Board -->
+          <rect x="115" y="35" width="270" height="215" rx="14" fill="#0369a1" stroke="#38bdf8" stroke-width="2.5"/>
+          <text x="250" y="55" fill="#bae6fd" font-size="11" font-weight="bold" text-anchor="middle" font-family="JetBrains Mono">MCP2515 CAN Module (HW-184)</text>
+
+          <!-- Left Header J4 (7 Yellow Pins) -->
+          <rect x="102" y="65" width="22" height="165" rx="4" fill="#eab308"/>
+          <g font-family="JetBrains Mono" font-size="10" font-weight="bold" fill="#fff">
+            <text x="132" y="82">VCC (5V)</text>
+            <text x="132" y="105">GND</text>
+            <text x="132" y="128">CS (D10)</text>
+            <text x="132" y="151">SO (MISO)</text>
+            <text x="132" y="174">SI (MOSI)</text>
+            <text x="132" y="197">SCK (D13)</text>
+            <text x="132" y="220">INT (D2)</text>
+          </g>
+          <text x="85" y="150" fill="#fde047" font-size="11" font-weight="bold" text-anchor="end" font-family="JetBrains Mono">J4 (SPI)</text>
+
+          <!-- U2: MCP2515 IC -->
+          <rect x="205" y="72" width="72" height="82" rx="6" fill="#0f172a" stroke="#94a3b8" stroke-width="1.5"/>
+          <text x="241" y="110" fill="#38bdf8" font-size="11" font-weight="bold" text-anchor="middle" font-family="JetBrains Mono">U2</text>
+          <text x="241" y="126" fill="#fff" font-size="10" text-anchor="middle" font-family="JetBrains Mono">MCP2515</text>
+
+          <!-- X1: 8MHz Crystal -->
+          <rect x="292" y="82" width="32" height="62" rx="12" fill="#cbd5e1" stroke="#64748b" stroke-width="2"/>
+          <text x="308" y="117" fill="#0f172a" font-size="9" font-weight="bold" text-anchor="middle" font-family="JetBrains Mono">8MHz</text>
+
+          <!-- U1: TJA1050 Transceiver -->
+          <rect x="215" y="172" width="52" height="46" rx="5" fill="#0f172a" stroke="#10b981" stroke-width="1.5"/>
+          <text x="241" y="193" fill="#10b981" font-size="10" font-weight="bold" text-anchor="middle" font-family="JetBrains Mono">U1</text>
+          <text x="241" y="207" fill="#fff" font-size="9" text-anchor="middle" font-family="JetBrains Mono">TJA1050</text>
+
+          <!-- J3 Jumper (120 Ohm) -->
+          <rect x="285" y="178" width="28" height="34" rx="4" fill="#1e293b" stroke="#f43f5e" stroke-width="1.5"/>
+          <circle cx="299" cy="187" r="3" fill="#eab308"/>
+          <circle cx="299" cy="203" r="3" fill="#eab308"/>
+          <text x="320" y="198" fill="#fda4af" font-size="9" font-weight="bold" font-family="JetBrains Mono">J3: 120Ω</text>
+
+          <!-- Blue Screw Terminal (H & L) -->
+          <rect x="362" y="102" width="38" height="90" rx="6" fill="#2563eb" stroke="#93c5fd" stroke-width="2"/>
+          <circle cx="381" cy="126" r="9" fill="#cbd5e1"/><text x="348" y="130" fill="#fde047" font-size="13" font-weight="bold" font-family="JetBrains Mono">H</text>
+          <circle cx="381" cy="168" r="9" fill="#cbd5e1"/><text x="348" y="172" fill="#6ee7b7" font-size="13" font-weight="bold" font-family="JetBrains Mono">L</text>
+          <line x1="400" y1="126" x2="475" y2="126" stroke="#38bdf8" stroke-width="3.5" class="flow-line"/>
+          <line x1="400" y1="168" x2="475" y2="168" stroke="#10b981" stroke-width="3.5" class="flow-line"/>
+        </svg>`,
+
+      txModuleWiring: `
+        <svg viewBox="0 0 500 265" width="100%">
+          <!-- Arduino TX -->
+          <rect x="20" y="30" width="165" height="205" rx="12" fill="#0c4a6e" stroke="#38bdf8" stroke-width="2"/>
+          <text x="102" y="55" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">Arduino TX (المرسل)</text>
+          <g font-family="JetBrains Mono" font-size="10.5" fill="#e0f2fe" text-anchor="end">
+            <text x="172" y="82">5V ──</text>
+            <text x="172" y="104">GND ──</text>
+            <text x="172" y="126" fill="#fde047">D10 (CS) ──</text>
+            <text x="172" y="148">D12 (MISO) ──</text>
+            <text x="172" y="170">D11 (MOSI) ──</text>
+            <text x="172" y="192">D13 (SCK) ──</text>
+            <text x="172" y="214" fill="#94a3b8">NC (غير موصول) ──</text>
+          </g>
+
+          <!-- Connecting SPI Wires -->
+          <g stroke-width="2" class="flow-line">
+            <line x1="185" y1="78" x2="265" y2="78" stroke="#f43f5e"/>
+            <line x1="185" y1="100" x2="265" y2="100" stroke="#94a3b8"/>
+            <line x1="185" y1="122" x2="265" y2="122" stroke="#f59e0b"/>
+            <line x1="185" y1="144" x2="265" y2="144" stroke="#38bdf8"/>
+            <line x1="185" y1="166" x2="265" y2="166" stroke="#10b981"/>
+            <line x1="185" y1="188" x2="265" y2="188" stroke="#a855f7"/>
+          </g>
+
+          <!-- MCP2515 TX Module -->
+          <rect x="265" y="30" width="155" height="205" rx="12" fill="#0369a1" stroke="#38bdf8" stroke-width="2"/>
+          <text x="342" y="55" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle" font-family="JetBrains Mono">MCP2515 TX</text>
+          <g font-family="JetBrains Mono" font-size="10.5" fill="#fff">
+            <text x="278" y="82">── VCC</text>
+            <text x="278" y="104">── GND</text>
+            <text x="278" y="126" fill="#fde047">── CS</text>
+            <text x="278" y="148">── SO</text>
+            <text x="278" y="170">── SI</text>
+            <text x="278" y="192">── SCK</text>
+            <text x="278" y="214" fill="#94a3b8">── INT</text>
+          </g>
+
+          <!-- Output CAN_H & CAN_L -->
+          <line x1="420" y1="115" x2="485" y2="115" stroke="#38bdf8" stroke-width="4" class="flow-line"/>
+          <text x="452" y="106" fill="#38bdf8" font-size="11" font-weight="bold" text-anchor="middle" font-family="JetBrains Mono">CAN_H</text>
+          <line x1="420" y1="155" x2="485" y2="155" stroke="#10b981" stroke-width="4" class="flow-line"/>
+          <text x="452" y="174" fill="#10b981" font-size="11" font-weight="bold" text-anchor="middle" font-family="JetBrains Mono">CAN_L</text>
+        </svg>`,
+
+      rxModuleWiring: `
+        <svg viewBox="0 0 500 265" width="100%">
+          <!-- Incoming CAN_H & CAN_L -->
+          <line x1="15" y1="115" x2="80" y2="115" stroke="#38bdf8" stroke-width="4" class="flow-line"/>
+          <text x="47" y="106" fill="#38bdf8" font-size="11" font-weight="bold" text-anchor="middle" font-family="JetBrains Mono">CAN_H</text>
+          <line x1="15" y1="155" x2="80" y2="155" stroke="#10b981" stroke-width="4" class="flow-line"/>
+          <text x="47" y="174" fill="#10b981" font-size="11" font-weight="bold" text-anchor="middle" font-family="JetBrains Mono">CAN_L</text>
+
+          <!-- MCP2515 RX Module -->
+          <rect x="80" y="30" width="155" height="205" rx="12" fill="#065f46" stroke="#10b981" stroke-width="2"/>
+          <text x="157" y="55" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle" font-family="JetBrains Mono">MCP2515 RX</text>
+          <g font-family="JetBrains Mono" font-size="10.5" fill="#fff" text-anchor="end">
+            <text x="222" y="82">VCC ──</text>
+            <text x="222" y="104">GND ──</text>
+            <text x="222" y="126">CS ──</text>
+            <text x="222" y="148">SO ──</text>
+            <text x="222" y="170">SI ──</text>
+            <text x="222" y="192">SCK ──</text>
+            <text x="222" y="214" fill="#fde047" font-weight="bold">INT ──</text>
+          </g>
+
+          <!-- Connecting Wires including INT -->
+          <g stroke-width="2" class="flow-line">
+            <line x1="235" y1="78" x2="315" y2="78" stroke="#f43f5e"/>
+            <line x1="235" y1="100" x2="315" y2="100" stroke="#94a3b8"/>
+            <line x1="235" y1="122" x2="315" y2="122" stroke="#f59e0b"/>
+            <line x1="235" y1="144" x2="315" y2="144" stroke="#38bdf8"/>
+            <line x1="235" y1="166" x2="315" y2="166" stroke="#10b981"/>
+            <line x1="235" y1="188" x2="315" y2="188" stroke="#a855f7"/>
+            <line x1="235" y1="210" x2="315" y2="210" stroke="#fde047" stroke-width="3"/>
+          </g>
+
+          <!-- Arduino RX -->
+          <rect x="315" y="30" width="165" height="205" rx="12" fill="#064e3b" stroke="#10b981" stroke-width="2"/>
+          <text x="397" y="55" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">Arduino RX (المستقبل)</text>
+          <g font-family="JetBrains Mono" font-size="10.5" fill="#d1fae5">
+            <text x="328" y="82">── 5V</text>
+            <text x="328" y="104">── GND</text>
+            <text x="328" y="126">── D10 (CS)</text>
+            <text x="328" y="148">── D12 (MISO)</text>
+            <text x="328" y="170">── D11 (MOSI)</text>
+            <text x="328" y="192">── D13 (SCK)</text>
+            <text x="328" y="214" fill="#fde047" font-weight="bold">── D2 (INT!)</text>
+          </g>
+        </svg>`,
+
+      fullDualModuleBus: `
+        <svg viewBox="0 0 500 250" width="100%">
+          <!-- TX Node -->
+          <rect x="15" y="25" width="135" height="65" rx="10" fill="#0c4a6e" stroke="#38bdf8" stroke-width="2"/>
+          <text x="82" y="52" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">Arduino TX</text>
+          <text x="82" y="70" fill="#7dd3fc" font-size="10" text-anchor="middle" font-family="JetBrains Mono">CS=D10 | ID:0x425</text>
+          <line x1="82" y1="90" x2="82" y2="115" stroke="#38bdf8" stroke-width="2.5" class="flow-line"/>
+          <rect x="20" y="115" width="125" height="55" rx="8" fill="#0369a1" stroke="#38bdf8"/>
+          <text x="82" y="140" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" font-family="JetBrains Mono">MCP2515 #1</text>
+          <text x="82" y="158" fill="#fde047" font-size="9.5" text-anchor="middle" font-family="JetBrains Mono">J3 ON (120Ω)</text>
+
+          <!-- Bus Wires -->
+          <line x1="145" y1="132" x2="355" y2="132" stroke="#38bdf8" stroke-width="4"/>
+          <line x1="145" y1="152" x2="355" y2="152" stroke="#10b981" stroke-width="4"/>
+          <g class="packet-right">
+            <rect x="150" y="125" width="70" height="32" rx="6" fill="#f59e0b"/>
+            <text x="185" y="145" fill="#000" font-size="9.5" font-weight="bold" text-anchor="middle" font-family="JetBrains Mono">AHMEDESE</text>
+          </g>
+
+          <!-- RX Node -->
+          <rect x="350" y="25" width="135" height="65" rx="10" fill="#064e3b" stroke="#10b981" stroke-width="2"/>
+          <text x="417" y="52" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">Arduino RX</text>
+          <text x="417" y="70" fill="#6ee7b7" font-size="10" text-anchor="middle" font-family="JetBrains Mono">CS=D10 | INT=D2</text>
+          <line x1="417" y1="90" x2="417" y2="115" stroke="#10b981" stroke-width="2.5" class="flow-line"/>
+          <rect x="355" y="115" width="125" height="55" rx="8" fill="#065f46" stroke="#10b981"/>
+          <text x="417" y="140" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" font-family="JetBrains Mono">MCP2515 #2</text>
+          <text x="417" y="158" fill="#fde047" font-size="9.5" text-anchor="middle" font-family="JetBrains Mono">J3 ON (120Ω)</text>
+
+          <rect x="75" y="195" width="350" height="34" rx="8" fill="rgba(244,63,94,0.14)" stroke="#f43f5e"/>
+          <text x="250" y="216" fill="#fda4af" font-size="11" font-weight="bold" text-anchor="middle">⚠️ H مع H • L مع L • تفعيل جامبر J3 (120Ω) في الطرفين فقط</text>
+        </svg>`,
+
+      tangledVsCan: `
+        <svg viewBox="0 0 460 245" width="100%">
+          <text x="110" y="24" fill="#f43f5e" font-size="13" font-weight="bold" text-anchor="middle">Point-to-Point</text>
+          <rect x="20" y="45" width="55" height="35" rx="6" fill="#1e293b" stroke="#f43f5e"/>
+          <rect x="20" y="105" width="55" height="35" rx="6" fill="#1e293b" stroke="#f43f5e"/>
+          <rect x="20" y="165" width="55" height="35" rx="6" fill="#1e293b" stroke="#f43f5e"/>
+          <rect x="145" y="85" width="60" height="80" rx="8" fill="#1e293b" stroke="#f43f5e"/>
+          <path d="M75,62 C110,62 110,100 145,100 M75,122 L145,122 M75,182 C110,182 110,145 145,145 M75,70 C120,140 100,90 145,112" stroke="#f43f5e" stroke-width="2" fill="none"/>
+          <line x1="230" y1="20" x2="230" y2="230" stroke="#334155" stroke-dasharray="4"/>
+          <text x="345" y="24" fill="#10b981" font-size="13" font-weight="bold" text-anchor="middle">CAN Bus (2 Wires)</text>
+          <line x1="255" y1="145" x2="435" y2="145" stroke="#38bdf8" stroke-width="3.5"/>
+          <line x1="255" y1="155" x2="435" y2="155" stroke="#10b981" stroke-width="3.5"/>
+          <rect x="260" y="60" width="48" height="35" rx="6" fill="#1e293b" stroke="#10b981"/>
+          <line x1="284" y1="95" x2="284" y2="155" stroke="#10b981" stroke-width="2" class="flow-line"/>
+          <rect x="322" y="60" width="48" height="35" rx="6" fill="#1e293b" stroke="#10b981"/>
+          <line x1="346" y1="95" x2="346" y2="155" stroke="#10b981" stroke-width="2" class="flow-line"/>
+          <rect x="384" y="60" width="48" height="35" rx="6" fill="#1e293b" stroke="#10b981"/>
+          <line x1="408" y1="95" x2="408" y2="155" stroke="#10b981" stroke-width="2" class="flow-line"/>
+        </svg>`,
+
+      waveform: `
+        <svg viewBox="0 0 460 235" width="100%">
+          <line x1="55" y1="40" x2="430" y2="40" stroke="#334155" stroke-dasharray="4"/>
+          <text x="45" y="44" fill="#38bdf8" font-size="11" text-anchor="end" font-family="JetBrains Mono">3.5V</text>
+          <line x1="55" y1="115" x2="430" y2="115" stroke="#64748b" stroke-dasharray="4"/>
+          <text x="45" y="119" fill="#94a3b8" font-size="11" text-anchor="end" font-family="JetBrains Mono">2.5V</text>
+          <line x1="55" y1="190" x2="430" y2="190" stroke="#334155" stroke-dasharray="4"/>
+          <text x="45" y="194" fill="#10b981" font-size="11" text-anchor="end" font-family="JetBrains Mono">1.5V</text>
+          <g class="wave-scroll">
+            <polyline points="55,115 135,115 135,40 255,40 255,115 335,115 335,40 495,40" fill="none" stroke="#38bdf8" stroke-width="3.5"/>
+            <polyline points="55,115 135,115 135,190 255,190 255,115 335,115 335,190 495,190" fill="none" stroke="#10b981" stroke-width="3.5"/>
+          </g>
+          <text x="195" y="110" fill="#f59e0b" font-size="12" font-weight="bold" text-anchor="middle">Dominant (0) → ΔV = 2.0V</text>
+        </svg>`,
+
+      nodeHardware: `
+        <svg viewBox="0 0 460 215" width="100%">
+          <rect x="20" y="52" width="110" height="110" rx="14" fill="#1e293b" stroke="#a855f7" stroke-width="2"/>
+          <text x="75" y="102" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">MCU</text>
+          <text x="75" y="122" fill="#94a3b8" font-size="10" text-anchor="middle">Arduino / PIC / STM</text>
+          <line x1="130" y1="88" x2="175" y2="88" stroke="#38bdf8" stroke-width="2.5" class="flow-line"/>
+          <line x1="175" y1="128" x2="130" y2="128" stroke="#10b981" stroke-width="2.5" class="flow-line"/>
+          <rect x="175" y="52" width="115" height="110" rx="14" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+          <text x="232" y="102" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">MCP2515</text>
+          <text x="232" y="122" fill="#38bdf8" font-size="10" text-anchor="middle">CAN Controller (SPI)</text>
+          <line x1="290" y1="88" x2="335" y2="88" stroke="#f59e0b" stroke-width="2.5" class="flow-line"/>
+          <line x1="335" y1="128" x2="290" y2="128" stroke="#f59e0b" stroke-width="2.5" class="flow-line"/>
+          <rect x="335" y="52" width="105" height="110" rx="14" fill="#064e3b" stroke="#10b981" stroke-width="2"/>
+          <text x="387" y="102" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">TJA1050</text>
+          <text x="387" y="122" fill="#34d399" font-size="10" text-anchor="middle">Transceiver</text>
+        </svg>`,
+
+      pic18ProteusCircuit: `
+        <svg viewBox="0 0 520 275" width="100%">
+          <rect x="15" y="65" width="115" height="145" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+          <text x="72" y="95" fill="#38bdf8" font-size="12" font-weight="bold" text-anchor="middle">U1: Master</text>
+          <text x="72" y="114" fill="#fff" font-size="10" text-anchor="middle" font-family="JetBrains Mono">PIC18F43K22</text>
+          <text x="72" y="140" fill="#94a3b8" font-size="9" text-anchor="middle" font-family="JetBrains Mono">RA0..RA2: CMD</text>
+          <text x="72" y="158" fill="#94a3b8" font-size="9" text-anchor="middle" font-family="JetBrains Mono">RB0: SEND PB</text>
+          <text x="72" y="176" fill="#fbbf24" font-size="9" text-anchor="middle" font-family="JetBrains Mono">RC6/RC7: TX/RX</text>
+          <circle cx="35" cy="35" r="7" fill="#10b981" class="led-glow"/>
+          <text x="65" y="39" fill="#10b981" font-size="10">D4 Green</text>
+          <circle cx="115" cy="35" r="7" fill="#f43f5e" class="led-glow"/>
+          <text x="145" y="39" fill="#f43f5e" font-size="10">D5 Red</text>
+          <rect x="160" y="125" width="55" height="65" rx="8" fill="#311042" stroke="#a855f7" stroke-width="2"/>
+          <text x="187" y="154" fill="#fff" font-size="10" font-weight="bold" text-anchor="middle" font-family="JetBrains Mono">U4</text>
+          <text x="187" y="170" fill="#d8b4fe" font-size="9" text-anchor="middle" font-family="JetBrains Mono">MAX487</text>
+          <line x1="130" y1="157" x2="160" y2="157" stroke="#38bdf8" stroke-width="2" class="flow-line"/>
+          <line x1="215" y1="145" x2="305" y2="145" stroke="#38bdf8" stroke-width="3"/>
+          <line x1="215" y1="170" x2="305" y2="170" stroke="#10b981" stroke-width="3"/>
+          <rect x="242" y="145" width="12" height="25" fill="#f43f5e"/>
+          <rect x="266" y="145" width="12" height="25" fill="#f43f5e"/>
+          <text x="260" y="135" fill="#f43f5e" font-size="9" font-weight="bold" text-anchor="middle" font-family="JetBrains Mono">R5,R6 120Ω</text>
+          <rect x="305" y="125" width="55" height="65" rx="8" fill="#311042" stroke="#a855f7" stroke-width="2"/>
+          <text x="332" y="154" fill="#fff" font-size="10" font-weight="bold" text-anchor="middle" font-family="JetBrains Mono">U3</text>
+          <text x="332" y="170" fill="#d8b4fe" font-size="9" text-anchor="middle" font-family="JetBrains Mono">MAX487</text>
+          <rect x="390" y="95" width="115" height="125" rx="10" fill="#1e293b" stroke="#10b981" stroke-width="2"/>
+          <text x="447" y="125" fill="#10b981" font-size="12" font-weight="bold" text-anchor="middle">U2: Slave</text>
+          <text x="447" y="144" fill="#fff" font-size="10" text-anchor="middle" font-family="JetBrains Mono">PIC18F43K22</text>
+          <text x="447" y="170" fill="#94a3b8" font-size="9" text-anchor="middle" font-family="JetBrains Mono">RC0..RC2 → ULN</text>
+          <line x1="360" y1="157" x2="390" y2="157" stroke="#10b981" stroke-width="2" class="flow-line"/>
+          <rect x="265" y="15" width="85" height="45" rx="8" fill="#78350f" stroke="#f59e0b" stroke-width="2"/>
+          <text x="307" y="36" fill="#fff" font-size="10" font-weight="bold" text-anchor="middle" font-family="JetBrains Mono">U5: ULN2004A</text>
+          <text x="307" y="50" fill="#fde68a" font-size="8" text-anchor="middle">Darlington Driver</text>
+          <polyline points="447,95 447,37 350,37" fill="none" stroke="#f59e0b" stroke-width="2" class="flow-line"/>
+          <g transform="translate(175, 18)">
+            <circle cx="18" cy="18" r="14" fill="#0f172a" stroke="#38bdf8" stroke-width="2" stroke-dasharray="6 3" class="spin-motor"/>
+            <text x="18" y="44" fill="#fff" font-size="9" text-anchor="middle">M1</text>
+          </g>
+          <g transform="translate(218, 18)">
+            <circle cx="18" cy="18" r="14" fill="#0f172a" stroke="#10b981" stroke-width="2" stroke-dasharray="6 3" class="spin-motor"/>
+            <text x="18" y="44" fill="#fff" font-size="9" text-anchor="middle">M2</text>
+          </g>
+          <g transform="translate(261, 65)">
+            <circle cx="18" cy="18" r="14" fill="#0f172a" stroke="#f59e0b" stroke-width="2" stroke-dasharray="6 3" class="spin-motor"/>
+            <text x="18" y="44" fill="#fff" font-size="9" text-anchor="middle">M3</text>
+          </g>
+        </svg>`,
+
+      broadcastFilter: `
+        <svg viewBox="0 0 460 210" width="100%">
+          <rect x="15" y="75" width="105" height="60" rx="12" fill="#0284c7"/>
+          <text x="67" y="102" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">TX Node</text>
+          <text x="67" y="120" fill="#e0f2fe" font-size="11" text-anchor="middle" font-family="JetBrains Mono">ID: 0x425</text>
+          <line x1="120" y1="105" x2="195" y2="105" stroke="#38bdf8" stroke-width="3" class="flow-line"/>
+          <line x1="195" y1="45" x2="195" y2="165" stroke="#38bdf8" stroke-width="3"/>
+          <line x1="195" y1="45" x2="245" y2="45" stroke="#38bdf8" stroke-width="3"/>
+          <line x1="195" y1="165" x2="245" y2="165" stroke="#38bdf8" stroke-width="3"/>
+          <rect x="245" y="18" width="195" height="55" rx="12" fill="#064e3b" stroke="#10b981" stroke-width="2"/>
+          <text x="342" y="42" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">Filter = 0x425</text>
+          <text x="342" y="60" fill="#34d399" font-size="11" text-anchor="middle">✅ Match → INT Triggered</text>
+          <rect x="245" y="138" width="195" height="55" rx="12" fill="#1e293b" stroke="#64748b"/>
+          <text x="342" y="162" fill="#cbd5e1" font-size="12" text-anchor="middle">Filter ≠ 0x425</text>
+          <text x="342" y="180" fill="#94a3b8" font-size="11" text-anchor="middle">🚫 Hardware Ignored</text>
+        </svg>`,
+
+      arbitration: `
+        <svg viewBox="0 0 490 225" width="100%">
+          <text x="68" y="28" fill="#94a3b8" font-size="11.5" text-anchor="middle">Node</text>
+          <text x="148" y="28" fill="#94a3b8" font-size="11" text-anchor="middle" font-family="JetBrains Mono">Bit 10</text>
+          <text x="198" y="28" fill="#94a3b8" font-size="11" text-anchor="middle" font-family="JetBrains Mono">Bit 9</text>
+          <text x="248" y="28" fill="#94a3b8" font-size="11" text-anchor="middle" font-family="JetBrains Mono">Bit 8</text>
+          <text x="305" y="28" fill="#f59e0b" font-size="11.5" font-weight="bold" text-anchor="middle" font-family="JetBrains Mono">Bit 7</text>
+          <text x="415" y="28" fill="#94a3b8" font-size="11.5" text-anchor="middle">Result</text>
+
+          <rect x="12" y="48" width="110" height="44" rx="8" fill="#064e3b" stroke="#10b981"/>
+          <text x="67" y="75" fill="#fff" font-size="11.5" font-weight="bold" text-anchor="middle">ABS 0x100</text>
+          <circle cx="148" cy="70" r="14" fill="#1e293b" stroke="#38bdf8"/><text x="148" y="75" fill="#fff" text-anchor="middle" font-family="JetBrains Mono">0</text>
+          <circle cx="198" cy="70" r="14" fill="#1e293b" stroke="#38bdf8"/><text x="198" y="75" fill="#fff" text-anchor="middle" font-family="JetBrains Mono">0</text>
+          <circle cx="248" cy="70" r="14" fill="#1e293b" stroke="#38bdf8"/><text x="248" y="75" fill="#fff" text-anchor="middle" font-family="JetBrains Mono">1</text>
+          <circle cx="305" cy="70" r="16" fill="#10b981"/><text x="305" y="75" fill="#000" font-weight="bold" text-anchor="middle" font-family="JetBrains Mono">0</text>
+          <text x="415" y="75" fill="#10b981" font-size="11.5" font-weight="bold" text-anchor="middle">🏆 Wins Bus</text>
+
+          <rect x="12" y="112" width="110" height="44" rx="8" fill="#1e293b" stroke="#f43f5e"/>
+          <text x="67" y="139" fill="#fff" font-size="11.5" text-anchor="middle">A/C 0x180</text>
+          <circle cx="148" cy="134" r="14" fill="#1e293b" stroke="#38bdf8"/><text x="148" y="139" fill="#fff" text-anchor="middle" font-family="JetBrains Mono">0</text>
+          <circle cx="198" cy="134" r="14" fill="#1e293b" stroke="#38bdf8"/><text x="198" y="139" fill="#fff" text-anchor="middle" font-family="JetBrains Mono">0</text>
+          <circle cx="248" cy="134" r="14" fill="#1e293b" stroke="#38bdf8"/><text x="248" y="139" fill="#fff" text-anchor="middle" font-family="JetBrains Mono">1</text>
+          <circle cx="305" cy="134" r="16" fill="#f43f5e"/><text x="305" y="139" fill="#fff" font-weight="bold" text-anchor="middle" font-family="JetBrains Mono">1</text>
+          <text x="415" y="139" fill="#f43f5e" font-size="11.5" font-weight="bold" text-anchor="middle">⏸️ Backs Off</text>
+
+          <line x1="15" y1="175" x2="475" y2="175" stroke="#334155"/>
+          <text x="67" y="205" fill="#38bdf8" font-size="11.5" font-weight="bold" text-anchor="middle">Bus State</text>
+          <text x="148" y="205" fill="#fff" text-anchor="middle" font-family="JetBrains Mono">0</text>
+          <text x="198" y="205" fill="#fff" text-anchor="middle" font-family="JetBrains Mono">0</text>
+          <text x="248" y="205" fill="#fff" text-anchor="middle" font-family="JetBrains Mono">1</text>
+          <text x="305" y="205" fill="#f59e0b" font-weight="bold" text-anchor="middle" font-family="JetBrains Mono">0 (Dominant)</text>
+          <text x="415" y="205" fill="#94a3b8" font-size="10" text-anchor="middle">0x100 vs 0x180</text>
+        </svg>`,
+
+      bitTiming: `
+        <svg viewBox="0 0 460 190" width="100%">
+          <rect x="20" y="50" width="60" height="75" rx="8" fill="#f43f5e"/><text x="50" y="92" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">Sync</text>
+          <rect x="85" y="50" width="110" height="75" rx="8" fill="#0284c7"/><text x="140" y="92" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">Prop Seg</text>
+          <rect x="200" y="50" width="115" height="75" rx="8" fill="#10b981"/><text x="257" y="92" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">Phase Seg 1</text>
+          <rect x="320" y="50" width="115" height="75" rx="8" fill="#a855f7"/><text x="377" y="92" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">Phase Seg 2</text>
+          <line x1="317" y1="25" x2="317" y2="155" stroke="#f59e0b" stroke-width="3" stroke-dasharray="4"/>
+          <text x="317" y="175" fill="#f59e0b" font-size="12" font-weight="bold" text-anchor="middle">📍 Sample Point (80%)</text>
+        </svg>`,
+
+      errorState: `
+        <svg viewBox="0 0 460 195" width="100%">
+          <rect x="15" y="65" width="120" height="68" rx="14" fill="#064e3b" stroke="#10b981" stroke-width="2"/>
+          <text x="75" y="95" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">Error Active</text>
+          <text x="75" y="115" fill="#34d399" font-size="10" text-anchor="middle" font-family="JetBrains Mono">TEC &lt; 128</text>
+          <line x1="135" y1="100" x2="175" y2="100" stroke="#f59e0b" stroke-width="2.5" class="flow-line"/>
+          <rect x="175" y="65" width="120" height="68" rx="14" fill="#78350f" stroke="#f59e0b" stroke-width="2"/>
+          <text x="235" y="95" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">Error Passive</text>
+          <text x="235" y="115" fill="#fde68a" font-size="10" text-anchor="middle" font-family="JetBrains Mono">TEC ≥ 128</text>
+          <line x1="295" y1="100" x2="335" y2="100" stroke="#f43f5e" stroke-width="2.5" class="flow-line"/>
+          <rect x="335" y="65" width="110" height="68" rx="14" fill="#881337" stroke="#f43f5e" stroke-width="2"/>
+          <text x="390" y="95" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">Bus Off</text>
+          <text x="390" y="115" fill="#fecdd3" font-size="10" text-anchor="middle" font-family="JetBrains Mono">TEC &gt; 255</text>
+        </svg>`,
+
+      smartIrrigation: `
+        <svg viewBox="0 0 460 235" width="100%">
+          <line x1="30" y1="120" x2="430" y2="120" stroke="#38bdf8" stroke-width="4"/>
+          <line x1="30" y1="132" x2="430" y2="132" stroke="#10b981" stroke-width="4"/>
+          <g transform="translate(45,25)">
+            <rect width="110" height="55" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+            <text x="55" y="25" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">Soil Node</text>
+            <text x="55" y="43" fill="#38bdf8" font-size="10" text-anchor="middle" font-family="JetBrains Mono">STM32 + Sensor</text>
+            <line x1="55" y1="55" x2="55" y2="95" stroke="#38bdf8" stroke-width="2" class="flow-line"/>
+          </g>
+          <g transform="translate(295,25)">
+            <rect width="120" height="55" rx="10" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
+            <text x="60" y="25" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">Valve Node</text>
+            <text x="60" y="43" fill="#f59e0b" font-size="10" text-anchor="middle" font-family="JetBrains Mono">Relay + Pump</text>
+            <line x1="60" y1="55" x2="60" y2="95" stroke="#f59e0b" stroke-width="2" class="flow-line"/>
+          </g>
+          <g transform="translate(170,165)">
+            <rect width="120" height="55" rx="10" fill="#064e3b" stroke="#10b981" stroke-width="2"/>
+            <text x="60" y="25" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">Gateway</text>
+            <text x="60" y="43" fill="#34d399" font-size="10" text-anchor="middle" font-family="JetBrains Mono">HMI + Telemetry</text>
+            <line x1="60" y1="0" x2="60" y2="-33" stroke="#10b981" stroke-width="2" class="flow-line"/>
+          </g>
+        </svg>`
+    };
+
+    // Bilingual Slides Dataset (60 Slides + 4 New = 64)
+    const slides = [
+      // 1-5: INTRO
+      {
+        ch: { ar: "المحور 1: المقدمة والتاريخ", en: "Chapter 1: Intro & History" },
+        title: { ar: "بروتوكول CAN Bus من الصفر", en: "CAN Bus Protocol From Scratch" },
+        type: "hero",
+        lead: { ar: "الجهاز العصبي للأنظمة المدمجة: تواصل لحظي وموثوق عبر سلكين فقط.", en: "The nervous system of embedded systems: real-time communication over 2 wires." },
+        stats: [
+          { v: "2 Wires", l: { ar: "سلكان مجدولان فقط", en: "Twisted Pair Only" } },
+          { v: "1 Mbps", l: { ar: "سرعة نقل عالية", en: "High Bit Rate" } },
+          { v: "Lossless", l: { ar: "تصادمات تُحسم دون فقد بيانات", en: "Non-Destructive Arbitration" } }
+        ],
+        svg: SVGs.heroBus
+      },
+      {
+        ch: { ar: "المحور 1: المقدمة والتاريخ", en: "Chapter 1: Intro & History" },
+        title: { ar: "ما هو بروتوكول CAN Bus؟", en: "What is CAN Bus Protocol?" },
+        type: "split",
+        lead: { ar: "Controller Area Network — معيار اتصال تسلسلي موثوق.", en: "Controller Area Network — A robust serial communication standard." },
+        cards: [
+          { t: { ar: "🧠 بلا عقل مركزي", en: "🧠 Multi-Master Architecture" }, d: { ar: "جميع العقد متساوية وتتبادل البيانات مباشرة دون Host.", en: "All nodes are equal and communicate directly without a central host." } },
+          { t: { ar: "⚡ استجابة لحظية", en: "⚡ Real-Time Deterministic" }, d: { ar: "مصمم للأنظمة الحرجة كالمكابح والوسائد الهوائية.", en: "Built for safety-critical systems like ABS and airbags." } },
+          { t: { ar: "🛡️ مناعة ضد الضجيج", en: "🛡️ High EMI Immunity" }, d: { ar: "يعمل بثبات وسط المحركات والحرارة العالية.", en: "Operates reliably in harsh automotive and industrial noise." } }
+        ],
+        svg: SVGs.heroBus
+      },
+      {
+        ch: { ar: "المحور 1: المقدمة والتاريخ", en: "Chapter 1: Intro & History" },
+        title: { ar: "الأزمة قبل عام 1986", en: "The Wiring Crisis Before 1986" },
+        type: "split",
+        lead: { ar: "تضخم الأسلاك كاد يوقف تطور إلكترونيات السيارات.", en: "Point-to-point wiring harnesses became too heavy and complex." },
+        cards: [
+          { t: { ar: "🕸️ ضفائر أسلاك عملاقة", en: "🕸️ Massive Wire Harnesses" }, d: { ar: "أكثر من 2 كم من الأسلاك ووزن يتجاوز 50 كجم.", en: "Over 2 km of copper wires weighing more than 50 kg per vehicle." } },
+          { t: { ar: "🔧 صعوبة الصيانة", en: "🔧 Complex Diagnostics" }, d: { ar: "تتبع عطل في سلك واحد يستغرق ساعات.", en: "Tracing a single broken wire took hours of manual labor." } },
+          { t: { ar: "✅ الحل الجذري", en: "✅ The CAN Solution" }, d: { ar: "ناقل بيانات مشترك من سلكين فقط.", en: "A shared two-wire bus connecting all ECUs." } }
+        ],
+        svg: SVGs.tangledVsCan
+      },
+      {
+        ch: { ar: "المحور 1: المقدمة والتاريخ", en: "Chapter 1: Intro & History" },
+        title: { ar: "محطات التطور التاريخي", en: "Historical Milestones" },
+        type: "grid4",
+        lead: { ar: "من مختبرات Bosch إلى معيار عالمي.", en: "From Bosch labs to a global ISO standard." },
+        items: [
+          { icon: "💡", t: { ar: "1983 — الفكرة", en: "1983 — Inception" }, d: { ar: "شركة Bosch تبدأ تطوير شبكة للمركبات.", en: "Bosch begins developing an in-vehicle network." } },
+          { icon: "🚀", t: { ar: "1986 — الإطلاق", en: "1986 — Official Launch" }, d: { ar: "الإعلان الرسمي في مؤتمر SAE.", en: "Officially unveiled at the SAE Congress." } },
+          { icon: "🚘", t: { ar: "1991 — أول سيارة", en: "1991 — First Vehicle" }, d: { ar: "مرسيدس W140 أول سيارة تعتمد CAN.", en: "Mercedes-Benz W140 becomes the first production CAN car." } },
+          { icon: "🌐", t: { ar: "1993 — ISO 11898", en: "1993 — ISO 11898" }, d: { ar: "اعتماده كمعيار دولي عالمي.", en: "Standardized internationally under ISO 11898." } }
+        ]
+      },
+      {
+        ch: { ar: "المحور 1: المقدمة والتاريخ", en: "Chapter 1: Intro & History" },
+        title: { ar: "لماذا يختاره المهندسون؟", en: "Why Engineers Choose CAN Bus?" },
+        type: "grid3",
+        lead: { ar: "مزايا تجعله يتفوق على البروتوكولات التقليدية.", en: "Core advantages over traditional serial protocols." },
+        items: [
+          { icon: "🎯", t: { ar: "أولوية ذكية", en: "ID-Based Priority" }, d: { ar: "الرسائل الأهم تمر أولاً دون انتظار.", en: "High-priority frames win the bus with zero delay." } },
+          { icon: "🔍", t: { ar: "كشف ذاتي للأخطاء", en: "5 Error Checks" }, d: { ar: "5 طبقات فحص تمنع مرور أي خطأ.", en: "Hardware-level error detection and auto-retransmission." } },
+          { icon: "🔌", t: { ar: "مرونة التوسع", en: "Plug & Play Nodes" }, d: { ar: "إضافة عقدة جديدة دون تعديل البقية.", en: "Add new nodes without modifying existing software." } }
+        ]
+      },
+
+      // 6-12: PHYSICAL LAYER
+      {
+        ch: { ar: "المحور 2: الطبقة الفيزيائية", en: "Chapter 2: Physical Layer" },
+        title: { ar: "معمارية الناقل المشترك (Bus Topology)", en: "Shared Bus Topology" },
+        type: "split",
+        lead: { ar: "خط رئيسي تتفرع منه العقد بالتوازي.", en: "A single linear backbone with parallel node drops." },
+        cards: [
+          { t: { ar: "🔗 توصيل خطي", en: "🔗 Linear Connection" }, d: { ar: "كل عقدة تتصل بخطي CAN_H و CAN_L.", en: "Every node connects in parallel to CAN_H and CAN_L." } },
+          { t: { ar: "📏 طول التفرعات", en: "📏 Short Stub Length" }, d: { ar: "أقل من 0.3 متر لمنع انعكاس الموجة.", en: "Keep drop stubs under 0.3m to avoid reflections." } },
+          { t: { ar: "🔄 بث عام", en: "🔄 Simultaneous Broadcast" }, d: { ar: "الإشارة تصل لجميع العقد في نفس اللحظة.", en: "Every node sees the exact same bit at the same time." } }
+        ],
+        svg: SVGs.heroBus
+      },
+      {
+        ch: { ar: "المحور 2: الطبقة الفيزيائية", en: "Chapter 2: Physical Layer" },
+        title: { ar: "الأسلاك المجدولة (Twisted Pair)", en: "Twisted Pair Cabling" },
+        type: "split",
+        lead: { ar: "سر الحماية من التشويش الكهرومغناطيسي.", en: "How physical twisting cancels electromagnetic interference." },
+        cards: [
+          { t: { ar: "🌀 جدل منتظم", en: "🌀 Uniform Twisting" }, d: { ar: "يعرّض السلكين لنفس مقدار الضجيج الخارجي.", en: "Exposes both wires equally to external magnetic noise." } },
+          { t: { ar: "➖ إلغاء التشويش", en: "➖ Common-Mode Rejection" }, d: { ar: "قياس فرق الجهد يلغي الضجيج المشترك تلقائياً.", en: "Subtracting CAN_L from CAN_H cancels identical noise spikes." } },
+          { t: { ar: "🎨 ألوان قياسية", en: "🎨 Standard Color Code" }, d: { ar: "الأصفر لـ CAN_H والأخضر لـ CAN_L.", en: "Typically Yellow for CAN_H and Green for CAN_L." } }
+        ],
+        svg: SVGs.waveform
+      },
+      {
+        ch: { ar: "المحور 2: الطبقة الفيزيائية", en: "Chapter 2: Physical Layer" },
+        title: { ar: "الإشارة التفاضلية (Differential Signaling)", en: "Differential Voltage Signaling" },
+        type: "split",
+        lead: { ar: "الاعتماد على فرق الجهد بين السلكين.", en: "Data is encoded as the voltage difference between two wires." },
+        cards: [
+          { t: { ar: "⚡ Dominant (0)", en: "⚡ Dominant State (0)" }, d: { ar: "CAN_H = 3.5V و CAN_L = 1.5V (الفرق 2V).", en: "CAN_H rises to 3.5V, CAN_L drops to 1.5V (ΔV = 2.0V)." } },
+          { t: { ar: "💤 Recessive (1)", en: "💤 Recessive State (1)" }, d: { ar: "يتساوى السلكان عند 2.5V (الفرق 0V).", en: "Both lines rest at 2.5V (ΔV = 0V)." } },
+          { t: { ar: "🛡️ استقلالية الأرضي", en: "🛡️ Ground Offset Tolerance" }, d: { ar: "يعمل ضمن مدى الجهد المشترك المسموح به (Common-Mode Range) لاختلاف الأرضي.", en: "Tolerates ground shifts within the transceiver common-mode range." } }
+        ],
+        svg: SVGs.waveform
+      },
+      {
+        ch: { ar: "المحور 2: الطبقة الفيزيائية", en: "Chapter 2: Physical Layer" },
+        title: { ar: "الحالة السائدة والمتنحية", en: "Dominant vs Recessive Logic" },
+        type: "grid2",
+        lead: { ar: "القاعدة المنطقية لحسم التصادمات.", en: "Wired-AND behavior enables lossless arbitration." },
+        items: [
+          { icon: "🔥", t: { ar: "Dominant = Logic 0", en: "Dominant = Logic 0" }, d: { ar: "إذا أرسلت عقدة واحدة 0، يصبح السلك كله 0.", en: "If any single node drives 0, the entire bus becomes 0." } },
+          { icon: "💤", t: { ar: "Recessive = Logic 1", en: "Recessive = Logic 1" }, d: { ar: "لا يظهر إلا إذا أرسلت جميع العقد 1.", en: "Bus stays at 1 only if all nodes output 1." } }
+        ]
+      },
+      {
+        ch: { ar: "المحور 2: الطبقة الفيزيائية", en: "Chapter 2: Physical Layer" },
+        title: { ar: "مقاومات النهاية (120Ω)", en: "120Ω Termination Resistors" },
+        type: "split",
+        lead: { ar: "ضرورة فيزيائية لمنع ارتداد الإشارة.", en: "Essential impedance matching at both ends of the bus." },
+        cards: [
+          { t: { ar: "📍 الموقع", en: "📍 Exact Placement" }, d: { ar: "مقاومتان في أبعد نقطتين على طرفي الشبكة.", en: "Placed only at the two physical ends of the main trunk." } },
+          { t: { ar: "🛑 امتصاص الموجة", en: "🛑 Prevents Reflections" }, d: { ar: "تمنع انعكاس الإشارة عند نهاية السلك.", en: "Absorbs signal energy and returns bus to Recessive state." } },
+          { t: { ar: "🧪 الفحص بالأفوميتر", en: "🧪 Multimeter Check" }, d: { ar: "المقاومة الكلية والشبكة مطفأة تساوي 60Ω.", en: "With power off, resistance between H & L must read 60Ω." } }
+        ],
+        svg: SVGs.heroBus
+      },
+      {
+        ch: { ar: "المحور 2: الطبقة الفيزيائية", en: "Chapter 2: Physical Layer" },
+        title: { ar: "العلاقة بين السرعة وطول السلك", en: "Bit Rate vs Cable Length" },
+        type: "table",
+        lead: { ar: "كلما زادت المسافة، قلت السرعة القصوى.", en: "Longer buses require lower bit rates for signal propagation." },
+        headers: { ar: ["طول الناقل", "السرعة القصوى", "التطبيق"], en: ["Max Bus Length", "Max Bit Rate", "Typical Application"] },
+        rows: [
+          { ar: ["40 متر", "1 Mbps", "السيارات الحديثة"], en: ["40 meters", "1 Mbps", "Automotive Powertrain"] },
+          { ar: ["100 متر", "500 kbps", "الشبكات الصناعية"], en: ["100 meters", "500 kbps", "Industrial Machinery"] },
+          { ar: ["500 متر", "125 kbps", "المصانع والمباني"], en: ["500 meters", "125 kbps", "Factory & Building Automation"] },
+          { ar: ["1000 متر", "50 kbps", "المزارع وأنظمة الري"], en: ["1000 meters", "50 kbps", "Smart Agriculture & Irrigation"] }
+        ]
+      },
+      {
+        ch: { ar: "المحور 2: الطبقة الفيزيائية", en: "Chapter 2: Physical Layer" },
+        title: { ar: "تشخيص الأعطال الفيزيائية", en: "Physical Layer Troubleshooting" },
+        type: "grid3",
+        lead: { ar: "كيف تكتشف مشاكل الأسلاك بسرعة؟", en: "Quick hardware fault diagnosis guide." },
+        items: [
+          { icon: "✂️", t: { ar: "قطع سلك", en: "Open Wire Fault" }, d: { ar: "تظهر أخطاء متكررة على الراسم.", en: "Single-wire fallback triggers continuous error frames." } },
+          { icon: "⚡", t: { ar: "قصر (Short)", en: "Short Circuit" }, d: { ar: "تلامس السلكين يوقف الشبكة فوراً.", en: "CAN_H shorted to CAN_L halts all communication." } },
+          { icon: "🔌", t: { ar: "غياب 120Ω", en: "Missing 120Ω" }, d: { ar: "تشوه الموجة المربعة عند السرعات العالية.", en: "Signal ringing distorts bits at high speeds." } }
+        ]
+      },
+
+      // 13-21: HARDWARE & MCP2515 MODULE (UPDATED WITH YOUR MODULE!)
+      {
+        ch: { ar: "المحور 3: العتاد ومديول MCP2515", en: "Chapter 3: Hardware & MCP2515" },
+        title: { ar: "مكونات عقدة CAN الواحدة", en: "Anatomy of a CAN Node" },
+        type: "split",
+        lead: { ar: "3 طبقات عتادية في كل وحدة تحكم.", en: "Three hardware stages inside every CAN node." },
+        cards: [
+          { t: { ar: "1️⃣ المعالج (MCU)", en: "1️⃣ Microcontroller (MCU)" }, d: { ar: "ينفذ منطق التطبيق والبرنامج.", en: "Runs application code and processes data." } },
+          { t: { ar: "2️⃣ CAN Controller", en: "2️⃣ CAN Controller (MCP2515)" }, d: { ar: "يدير الإطار والفلاتر و CRC.", en: "Handles framing, filtering, CRC, and arbitration." } },
+          { t: { ar: "3️⃣ Transceiver", en: "3️⃣ Transceiver (TJA1050)" }, d: { ar: "يحول الإشارة لجهد تفاضلي.", en: "Converts logic TX/RX into differential CAN_H/CAN_L." } }
+        ],
+        svg: SVGs.nodeHardware
+      },
+      {
+        ch: { ar: "المحور 3: العتاد ومديول MCP2515", en: "Chapter 3: Hardware & MCP2515" },
+        title: { ar: "تشريح مديول MCP2515 (نموذج HW-184)", en: "MCP2515 Module Breakdown (HW-184 Module)" },
+        type: "split",
+        lead: { ar: "مديول HW-184 يجمع المتحكم والمرسل في لوحة واحدة جاهزة للأردوينو.", en: "The HW-184 module integrates both Controller and Transceiver." },
+        cards: [
+          { t: { ar: "🔲 شريحة U2 (MCP2515) + كريستالة 8MHz", en: "🔲 U2 (MCP2515) + 8MHz Crystal" }, d: { ar: "متحكم البروتوكول عبر واجهة SPI مع مذبذب 8MHz.", en: "SPI-based CAN controller clocked by an 8MHz crystal (X1)." } },
+          { t: { ar: "🔲 شريحة U1 (TJA1050)", en: "🔲 U1 (TJA1050 Transceiver)" }, d: { ar: "توليد الجهد التفاضلي على المربط الأزرق (H و L).", en: "Drives differential voltages onto the blue screw terminal (H & L)." } },
+          { t: { ar: "🔌 جامبر J3 (مقاومة 120Ω)", en: "🔌 J3 Jumper (120Ω Terminator)" }, d: { ar: "تركيب الغطاء الأصفر على J3 يفعّل مقاومة النهاية 120Ω.", en: "Placing the yellow cap on J3 enables the onboard 120Ω resistor." } }
+        ],
+        svg: SVGs.mcp2515ModuleDiagram
+      },
+      {
+        ch: { ar: "المحور 3: العتاد ومديول MCP2515", en: "Chapter 3: Hardware & MCP2515" },
+        title: { ar: "شرح دبابيس المديول السبعة (Pinout J4)", en: "MCP2515 7-Pin Header (J4) Explained" },
+        type: "table",
+        lead: { ar: "وظيفة كل دبوس في الصف الأصفر (J4) على اللوحة.", en: "Function of every pin on the yellow J4 header." },
+        headers: { ar: ["الدبوس (Pin)", "الاسم الكامل", "الوظيفة التقنية"], en: ["Pin Label", "Full Name", "Technical Function"] },
+        rows: [
+          { ar: ["VCC / GND", "التغذية والأرضي", "تغذية 5V ضرورية لعمل شريحة TJA1050"], en: ["VCC / GND", "Power & Ground", "5V supply required for TJA1050 transceiver"] },
+          { ar: ["CS", "Chip Select", "اختيار الشريحة من الأردوينو (الطرف D10 في الكود)"], en: ["CS", "Chip Select", "Enables SPI communication (Pin D10 in code)"] },
+          { ar: ["SO / SI", "MISO / MOSI", "نقل البيانات بين الأردوينو والمديول (D12 / D11)"], en: ["SO / SI", "MISO / MOSI", "SPI data out/in lines (Arduino D12 / D11)"] },
+          { ar: ["SCK", "Serial Clock", "نبضة تزامن SPI (الطرف D13 في الأردوينو)"], en: ["SCK", "Serial Clock", "SPI clock synchronization (Arduino D13)"] },
+          { ar: ["INT", "Interrupt", "إشارة تنبيه فورية للأردوينو عند وصول رسالة (D2)"], en: ["INT", "Interrupt Output", "Active-low alert to Arduino on message arrival (D2)"] }
+        ]
+      },
+      {
+        ch: { ar: "المحور 3: العتاد ومديول MCP2515", en: "Chapter 3: Hardware & MCP2515" },
+        title: { ar: "ربط المديول في جهة الإرسال (TX Wiring)", en: "Wiring MCP2515 on Transmitter Side (TX)" },
+        type: "split",
+        lead: { ar: "مخطط التوصيل الدقيق المطابق لكود TX.ino القياسي.", en: "Exact pin-to-pin wiring matching the standard TX.ino code." },
+        cards: [
+          { t: { ar: "🔌 دبابيس SPI + CS", en: "🔌 SPI + CS Connections" }, d: { ar: "CS→D10 | SO→D12 | SI→D11 | SCK→D13 | VCC→5V | GND→GND.", en: "CS→D10 | SO→D12 | SI→D11 | SCK→D13 | VCC→5V | GND→GND." } },
+          { t: { ar: "💤 دبوس INT في المرسل", en: "💤 INT Pin on Transmitter" }, d: { ar: "لا يُستخدم في جهة الإرسال (يُترك غير موصول).", en: "Not required on TX node (leave unconnected)." } },
+          { t: { ar: "📌 تفعيل J3", en: "📌 Enable J3 Jumper" }, d: { ar: "ضع غطاء الجامبر على J3 لتفعيل مقاومة 120Ω في بداية الخط.", en: "Place jumper cap on J3 to enable 120Ω termination." } }
+        ],
+        svg: SVGs.txModuleWiring
+      },
+      {
+        ch: { ar: "المحور 3: العتاد ومديول MCP2515", en: "Chapter 3: Hardware & MCP2515" },
+        title: { ar: "ربط المديول في جهة الاستقبال (RX Wiring)", en: "Wiring MCP2515 on Receiver Side (RX)" },
+        type: "split",
+        lead: { ar: "مخطط التوصيل المطابق لكود RX.ino مع تفعيل المقاطعة.", en: "Exact pin-to-pin wiring matching RX.ino with Interrupt." },
+        cards: [
+          { t: { ar: "⚡ دبوس INT → D2 (مهم جداً)", en: "⚡ INT → D2 (Critical!)" }, d: { ar: "يُربط دبوس INT بالطرف D2 لتشغيل دالة MCP2515_ISR فوراً.", en: "Connect INT to D2 to trigger MCP2515_ISR on FALLING edge." } },
+          { t: { ar: "🔌 بقية دبابيس SPI", en: "🔌 Standard SPI Pins" }, d: { ar: "CS→D10 | SO→D12 | SI→D11 | SCK→D13 | VCC→5V | GND→GND.", en: "CS→D10 | SO→D12 | SI→D11 | SCK→D13 | VCC→5V | GND→GND." } },
+          { t: { ar: "📌 تفعيل J3", en: "📌 Enable J3 Jumper" }, d: { ar: "ضع غطاء الجامبر على J3 في نهاية الخط لإغلاق الشبكة بـ 120Ω.", en: "Place jumper cap on J3 at the far end of the bus." } }
+        ],
+        svg: SVGs.rxModuleWiring
+      },
+      {
+        ch: { ar: "المحور 3: العتاد ومديول MCP2515", en: "Chapter 3: Hardware & MCP2515" },
+        title: { ar: "الربط الكامل بين مديول الإرسال ومديول الاستقبال", en: "Full TX-to-RX Dual Module Bus" },
+        type: "split",
+        lead: { ar: "قاعدة التوصيل الذهبية على المربط الأزرق (Screw Terminal).", en: "Golden rule for connecting the two blue terminals." },
+        cards: [
+          { t: { ar: "🔗 توصيل متماثل (H مع H / L مع L)", en: "🔗 Straight Wiring (H-to-H, L-to-L)" }, d: { ar: "عكس UART! هنا نصل H المرسل بـ H المستقبل، و L بـ L.", en: "Unlike UART TX/RX crossover, connect H to H and L to L." } },
+          { t: { ar: "🛑 مقاومتان فقط في الشبكة", en: "🛑 Only Two 120Ω Resistors" }, d: { ar: "J3 مفعل في العقدة الأولى والأخيرة فقط (المقاومة الكلية 60Ω).", en: "J3 active on first and last nodes only (total = 60Ω)." } },
+          { t: { ar: "⚙️ ملاحظة الكريستالة 8MHz", en: "⚙️ 8MHz Crystal Note" }, d: { ar: "تأكد في الكود من ضبط تردد الكريستالة MCP_8MHZ عند التهيئة.", en: "Ensure library clock is set to MCP_8MHZ to match X1." } }
+        ],
+        svg: SVGs.fullDualModuleBus
+      },
+      {
+        ch: { ar: "المحور 3: العتاد ومديول MCP2515", en: "Chapter 3: Hardware & MCP2515" },
+        title: { ar: "العزل الجلفاني (Galvanic Isolation)", en: "Galvanic Isolation in Industry" },
+        type: "grid2",
+        lead: { ar: "حماية المتحكمات في البيئات الصناعية.", en: "Protecting microcontrollers in high-voltage environments." },
+        items: [
+          { icon: "🏭", t: { ar: "فصل الأرضي", en: "Ground Loop Prevention" }, d: { ar: "يمنع تيارات المحركات من حرق المعالج.", en: "Prevents motor surge currents from damaging the MCU." } },
+          { icon: "⚡", t: { ar: "شرائح معزولة", en: "Isolated Transceivers" }, d: { ar: "مثل ISO1050 المزودة بعزل ضوئي مدمج.", en: "Chips like TI ISO1050 integrate optical isolation." } }
+        ]
+      },
+
+      // 20-24: ARDUINO CODE WALKTHROUGH
+      {
+        ch: { ar: "المحور 4: شرح الكود العملي", en: "Chapter 4: Arduino Code" },
+        title: { ar: "شرح كود المرسل (TX.ino) سطراً بسطر", en: "Transmitter Code (TX.ino) Line-by-Line" },
+        type: "code",
+        lead: { ar: "كيف يرسل Arduino رسالة تحتوي على 'AHMEDESE' بالمعرّف 0x425.", en: "How Arduino transmits 'AHMEDESE' with ID 0x425." },
+        lines: [
+          { c: '#include <SPI.h>', n: { ar: 'استدعاء مكتبة الاتصال SPI للتخاطب مع MCP2515', en: 'Include SPI library to talk to MCP2515' } },
+          { c: '#include "mcp2515_can.h"', n: { ar: 'مكتبة التحكم بشريحة CAN Controller', en: 'Include CAN Controller driver library' } },
+          { c: 'const int CS_PIN = 10;', n: { ar: 'تحديد طرف اختيار الشريحة Chip Select', en: 'Define SPI Chip Select pin (D10)' } },
+          { c: 'mcp2515_can CAN(CS_PIN);', n: { ar: 'إنشاء كائن للتحكم بشبكة CAN', en: 'Instantiate CAN controller object' } },
+          { c: "byte txData[8] = {'A','H','M','E','D','E','S','E'};", n: { ar: 'مصفوفة البيانات (8 بايت = 64 بت)', en: '8-byte payload array (64 bits)' } },
+          { c: 'CAN.begin(CAN_500KBPS, MCP_8MHZ);', n: { ar: 'تهيئة الشبكة بسرعة 500kbps مع كريستالة 8MHz', en: 'Initialize CAN bus at 500 kbps (8MHz crystal)' } },
+          { c: 'CAN.sendMsgBuf(0x425, 0, 8, txData);', n: { ar: 'إرسال الإطار: ID=0x425، قياسي(0)، الطول 8', en: 'Send frame: ID=0x425, Std(0), Len=8' } },
+          { c: 'delay(50);', n: { ar: 'انتظار 50ms قبل الإرسال التالي', en: 'Wait 50ms before next transmission' } }
+        ]
+      },
+      {
+        ch: { ar: "المحور 4: شرح الكود العملي", en: "Chapter 4: Arduino Code" },
+        title: { ar: "تحليل البيانات المرسلة (ASCII → HEX)", en: "Payload Encoding (ASCII → HEX)" },
+        type: "table",
+        lead: { ar: "كيف تُترجم الحروف داخل حقل البيانات (Data Field) في الكود.", en: "How characters map to hex bytes inside the Data Field." },
+        headers: { ar: ["البايت", "الحرف (ASCII)", "القيمة بالـ HEX", "التمثيل الثنائي (Binary)"], en: ["Byte Index", "ASCII Char", "HEX Value", "Binary Representation"] },
+        rows: [
+          { ar: ["Byte 0..1", "'A' , 'H'", "0x41 , 0x48", "01000001  01001000"], en: ["Byte 0..1", "'A' , 'H'", "0x41 , 0x48", "01000001  01001000"] },
+          { ar: ["Byte 2..3", "'M' , 'E'", "0x4D , 0x45", "01001101  01000101"], en: ["Byte 2..3", "'M' , 'E'", "0x4D , 0x45", "01001101  01000101"] },
+          { ar: ["Byte 4..5", "'D' , 'E'", "0x44 , 0x45", "01000100  01000101"], en: ["Byte 4..5", "'D' , 'E'", "0x44 , 0x45", "01000100  01000101"] },
+          { ar: ["Byte 6..7", "'S' , 'E'", "0x53 , 0x45", "01010011  01000101"], en: ["Byte 6..7", "'S' , 'E'", "0x53 , 0x45", "01010011  01000101"] }
+        ]
+      },
+      {
+        ch: { ar: "المحور 4: شرح الكود العملي", en: "Chapter 4: Arduino Code" },
+        title: { ar: "شرح كود المستقبل (RX.ino) سطراً بسطر", en: "Receiver Code (RX.ino) Line-by-Line" },
+        type: "code",
+        lead: { ar: "استخدام المقاطعات (Interrupts) والفلاتر لاستقبال الرسائل بكفاءة.", en: "Using hardware interrupts and filters for zero-polling reception." },
+        lines: [
+          { c: 'const int INT_PIN = 2;', n: { ar: 'طرف المقاطعة الخارجية عند وصول رسالة', en: 'External interrupt pin D2' } },
+          { c: 'unsigned long mask = 0x7FF;', n: { ar: 'قناع لفحص جميع بتات الـ ID الـ 11 كاملة', en: 'Mask checking all 11 Standard ID bits' } },
+          { c: 'unsigned long filter = 0x425;', n: { ar: 'الفلتر: يجب أن يطابق ID المرسل (0x425)', en: 'Filter: must match TX ID (0x425)' } },
+          { c: 'attachInterrupt(..., MCP2515_ISR, FALLING);', n: { ar: 'تشغيل دالة المقاطعة فور هبوط إشارة INT', en: 'Trigger ISR on INT falling edge' } },
+          { c: 'CAN.init_Mask(0, 0, mask);', n: { ar: 'تفعيل القناع على مخزن الاستقبال', en: 'Apply mask to RX buffer 0' } },
+          { c: 'CAN.init_Filt(0, 0, filter);', n: { ar: 'تفعيل الفلتر لقبول المعرّف المحدد فقط', en: 'Apply filter to accept only 0x425' } },
+          { c: 'if (CAN.checkReceive() == CAN_MSGAVAIL)', n: { ar: 'التأكد من وجود رسالة جاهزة في المخزن', en: 'Verify message is ready in buffer' } },
+          { c: 'CAN.readMsgBuf(&len, buf);', n: { ar: 'قراءة طول الرسالة ومصفوفة البيانات', en: 'Read payload length and data bytes' } }
+        ]
+      },
+      {
+        ch: { ar: "المحور 4: شرح الكود العملي", en: "Chapter 4: Arduino Code" },
+        title: { ar: "لماذا نستخدم Mask & Filter في المستقبل؟", en: "How Hardware Mask & Filter Work" },
+        type: "split",
+        lead: { ar: "تنبيه: إذا وضعنا filter = 0x925 والمرسل يبعث 0x425 فلن يستلم شيئاً!", en: "Note: Setting filter = 0x925 rejects 0x425! Match them to receive." },
+        cards: [
+          { t: { ar: "🎭 دور القناع (Mask = 0x7FF)", en: "🎭 Mask Role (0x7FF)" }, d: { ar: "يخبر العتاد أن يقارن كل بتات المعرّف الـ 11 بدقة تامة.", en: "Tells hardware to inspect all 11 bits of the incoming ID." } },
+          { t: { ar: "🎯 دور الفلتر (Filter)", en: "🎯 Filter Role" }, d: { ar: "يحدد الرقم المطلوب قبوله؛ يجب ضبطه على 0x425 لاستلام رسالة المرسل.", en: "Defines the exact ID allowed through (set to 0x425)." } },
+          { t: { ar: "⚡ فائدة المقاطعة (ISR)", en: "⚡ Hardware Interrupt (ISR)" }, d: { ar: "المعالج لا ينشغل بفحص السلك؛ يتنبه فقط لحظة وصول رسالة مطابقة.", en: "CPU stays free until a matching frame pulls INT low." } }
+        ],
+        svg: SVGs.broadcastFilter
+      },
+      {
+        ch: { ar: "المحور 4: شرح الكود العملي", en: "Chapter 4: Arduino Code" },
+        title: { ar: "نسخة مبسطة جداً للكود (فهم البروتوكول في 10 أسطر)", en: "Minimalist Code (Understand CAN in 10 Lines)" },
+        type: "code",
+        lead: { ar: "تجريد الكود من التعقيد للتركيز على جوهر الإرسال والاستقبال.", en: "Stripped-down code focusing purely on send and receive." },
+        lines: [
+          { c: '// --- Transmitter (TX) ---', n: { ar: '3 خطوات فقط للإرسال', en: '3 simple steps to transmit' } },
+          { c: 'CAN.begin(CAN_500KBPS, MCP_8MHZ);', n: { ar: '1. ضبط السرعة', en: '1. Set bus speed' } },
+          { c: 'byte msg[2] = {25, 80};', n: { ar: '2. تجهيز البيانات (حرارة 25، رطوبة 80)', en: '2. Prepare payload (Temp 25, Hum 80)' } },
+          { c: 'CAN.sendMsgBuf(0x100, 0, 2, msg);', n: { ar: '3. إرسال الرسالة بالمعرّف 0x100', en: '3. Broadcast frame with ID 0x100' } },
+          { c: '// --- Receiver (RX) ---', n: { ar: '3 خطوات فقط للاستقبال', en: '3 simple steps to receive' } },
+          { c: 'CAN.begin(CAN_500KBPS, MCP_8MHZ);', n: { ar: '1. نفس سرعة المرسل', en: '1. Match TX baud rate' } },
+          { c: 'if (CAN.checkReceive() == CAN_MSGAVAIL)', n: { ar: '2. هل وصلت رسالة؟', en: '2. Check if frame arrived' } },
+          { c: 'CAN.readMsgBuf(&len, buf);', n: { ar: '3. اقرأ البيانات في المصفوفة buf', en: '3. Read data into buf array' } }
+        ]
+      },
+
+      // OSCILLOSCOPE CAPTURE & SETUP
+      {
+        ch: { ar: "المحور 4: القياس بالأوسيلوسكوب", en: "Chapter 4: Oscilloscope Setup" },
+        title: { ar: "كيفية تركيب وربط الأوسيلوسكوب على CAN Bus", en: "How to Connect Oscilloscope to CAN Bus" },
+        type: "split",
+        lead: { ar: "الخطوات الصحيحة لربط المجسات (Probes) وضبط الجهاز لقراءة الإشارة بوضوح.", en: "Proper probe wiring and scope settings to capture clean CAN frames." },
+        cards: [
+          { t: { ar: "🟡 القناة الأولى (CH1 → CAN_H)", en: "🟡 Channel 1 (CH1 → CAN_H)" }, d: { ar: "وصل مجس CH1 بخط CAN_H واضبطها على DC Coupling (⎓) ومقياس 1V/div.", en: "Connect CH1 probe to CAN_H, set DC Coupling (⎓) and 1V/div." } },
+          { t: { ar: "🔵 القناة الثانية (CH2 → CAN_L)", en: "🔵 Channel 2 (CH2 → CAN_L)" }, d: { ar: "وصل مجس CH2 بخط CAN_L بنفس الإعدادات (DC Coupling، 1V/div) وتجنب 20mV.", en: "Connect CH2 probe to CAN_L with identical settings (DC 1V/div)." } },
+          { t: { ar: "⚫ الأرضي (GND) + Math", en: "⚫ Ground & Math (CH1 − CH2)" }, d: { ar: "وصل مشبك الأرضي بـ GND الأردوينو، ثم فعّل Math (CH1 − CH2) لرؤية 0 و 1، والزمن 25–50µs/div.", en: "Clip ground to Arduino GND, enable Math (CH1 − CH2), Timebase 25–50µs/div." } }
+        ],
+        svg: SVGs.oscilloscopeWiring
+      },
+      {
+        ch: { ar: "المحور 4: القياس بالأوسيلوسكوب", en: "Chapter 4: Oscilloscope Setup" },
+        title: { ar: "صورة السنيال الفعلية من الأوسيلوسكوب (DS000A)", en: "Actual Oscilloscope Signal Capture (DS000A)" },
+        type: "split",
+        lead: { ar: "اللقطة الأصلية كما خرجت من جهاز GW Instek بدون أي تعديل.", en: "The original raw waveform captured directly from GW Instek." },
+        cards: [
+          { t: { ar: "📊 إعدادات اللقطة الحالية", en: "📊 Current Capture Settings" }, d: { ar: "التردد 50MSa/s، الزمن 5µs/div، القناة CH1 على 500mV AC، والقناة CH2 على 20.0mV DC.", en: "50MSa/s, 5µs/div, CH1: 500mV AC, CH2: 20.0mV DC." } },
+          { t: { ar: "❓ ماذا يرسل المرسل فعلياً؟", en: "❓ Actual Transmitted Frame" }, d: { ar: "وفق كود TX.ino: المعرّف (ID) هو 0x425 والبيانات (Payload) هي 'AHMEDESE' (8 بايت).", en: "Per TX.ino: ID = 0x425 and 8-byte payload = 'AHMEDESE'." } },
+          { t: { ar: "👁️ ملاحظة سريعة", en: "👁️ Quick Observation" }, d: { ar: "في الشريحة التالية سنقوم بتقسيم هذه الإشارة وشرح كل جزء فيها بالتفصيل.", en: "In the next slide, we break down every segment of this waveform." } }
+        ],
+        svg: SVGs.oscilloscopeRaw
+      },
+      {
+        ch: { ar: "المحور 4: القياس بالأوسيلوسكوب", en: "Chapter 4: Oscilloscope Setup" },
+        title: { ar: "تقسيم وشرح السنيال الفعلي بالتفصيل", en: "Detailed Breakdown of Captured Signal" },
+        type: "split",
+        lead: { ar: "لماذا لم يظهر الـ ID (0x425) وكلمة AHMEDESE كاملةً في هذه الصورة؟", en: "Why ID (0x425) and 'AHMEDESE' are not fully visible here." },
+        cards: [
+          { t: { ar: "1️⃣ التايم بيس ضيق جداً (5µs/div)", en: "1️⃣ Timebase Too Narrow (5µs/div)" }, d: { ar: "عند 500kbps، زمن البت الواحد هو 2µs. كامل الشاشة تعرض أقل من 25 بت فقط، بينما الإطار الكامل يحتاج >200µs (100+ بت).", en: "At 500kbps, 1 bit = 2µs. Full frame needs >200µs (use 25–50µs/div)." } },
+          { t: { ar: "2️⃣ الذيل المنحني (RC Decay Tail)", en: "2️⃣ RC Decay Tail" }, d: { ar: "الهبوط المنحني قد يكون ناتجاً عن غياب 120Ω أو جزئياً عن وضع AC Coupling في CH1؛ أعد القياس بوضع DC Coupling للتحقق. (الرسم توضيحي)", en: "Decay may stem from missing 120Ω OR AC coupling on CH1; re-measure using DC coupling. (Illustrative diagram)" } },
+          { t: { ar: "3️⃣ القناة الثانية (CH2) مقطوعة", en: "3️⃣ CH2 Clipped / Off-Scale" }, d: { ar: "ضبط CH2 على 20.0mV يجعل الإشارة (2.5V–1.5V) تخرج خارج الشاشة وتظهر كخطوط ضجيج متقطعة.", en: "20mV/div clips the signal off-screen, showing only noise spikes." } }
+        ],
+        svg: SVGs.oscilloscopeBreakdown
+      },
+
+      {
+        ch: { ar: "المحور 4: فك تشفير الإشارة", en: "Chapter 4: Signal Decoding" },
+        title: { ar: "فك تشفير السنيال حسب إطار البيانات (Trame de données)", en: "Decoding Signal by Data Frame (Trame de données)" },
+        type: "split",
+        lead: { ar: "تحويل النبضات الكهربائية (2V / 0V) إلى بتات (0 / 1) ثم استخراج المعرّف 0x425 والبيانات.", en: "Converting differential pulses (2V/0V) into bits (0/1) to extract ID 0x425 and data." },
+        cards: [
+          { t: { ar: "1️⃣ بداية الإطار (SOF = 0)", en: "1️⃣ Start of Frame (SOF = 0)" }, d: { ar: "أول ارتفاع في فرق الجهد (ΔV من 0V إلى 2V) يمثل البت 0 (Dominant) ويعلن بداية الإرسال.", en: "First rising differential pulse (ΔV=2V) is Dominant 0, marking start of frame." } },
+          { t: { ar: "2️⃣ قراءة المعرّف (ID = 0x425)", en: "2️⃣ Reading ID (0x425)" }, d: { ar: "البتات الـ 11 التالية مباشرةً هي: 100 0010 0101 بالثنائي وتساوي 0x425 بالـ HEX.", en: "Next 11 bits: 100 0010 0101₂ which decodes directly to 0x425." } },
+          { t: { ar: "3️⃣ التحكم والمدة الكلية", en: "3️⃣ Control & Total Duration" }, d: { ar: "حقل DLC = 8 (1000₂) يخبر المستقبل أن بعده 8 بايت (64 بت). المدة الكلية ≈ 222 µs عند 500kbps.", en: "DLC=8 (1000₂) specifies 8 bytes follow. Total frame ≈ 222 µs at 500kbps." } }
+        ],
+        svg: SVGs.frameDecodingVisual
+      },
+      {
+        ch: { ar: "المحور 4: فك تشفير الإشارة", en: "Chapter 4: Signal Decoding" },
+        title: { ar: "مقارنة الإشارات الثلاث: CAN_H و CAN_L و Math", en: "Three-Trace Comparison: CAN_H, CAN_L & Math" },
+        type: "split",
+        lead: { ar: "كيف تتغير الفولتية لكل سلك على حدة مقابل الإشارة التفاضلية (ΔV = H − L) أثناء إرسال SOF و ID (0x425).", en: "How CAN_H, CAN_L, and differential Math (H − L) behave during SOF and ID 0x425." },
+        cards: [
+          { t: { ar: "🟡 CAN_H (القناة 1)", en: "🟡 CAN_H (Channel 1)" }, d: { ar: "في البت 0 (Dominant) يرتفع إلى 3.5V. في البت 1 (Recessive) يعود إلى 2.5V.", en: "Rises to 3.5V on Dominant (0), rests at 2.5V on Recessive (1)." } },
+          { t: { ar: "🔵 CAN_L (القناة 2)", en: "🔵 CAN_L (Channel 2)" }, d: { ar: "يعمل كمرآة معاكسة: ينخفض إلى 1.5V في البت 0، ويعود إلى 2.5V في البت 1.", en: "Exact mirror: drops to 1.5V on Dominant (0), rests at 2.5V on Recessive (1)." } },
+          { t: { ar: "🟢 Math (ΔV = CAN_H − CAN_L)", en: "🟢 Math (ΔV = CAN_H − CAN_L)" }, d: { ar: "يلغي التشويش تماماً ويعطي نبضة نقية: 2.0V للبت 0، و 0.0V للبت 1.", en: "Cancels common-mode noise: 2.0V for 0, and 0.0V for 1." } }
+        ],
+        svg: SVGs.canHLowMath
+      },
+      {
+        ch: { ar: "المحور 4: فك تشفير الإشارة", en: "Chapter 4: Signal Decoding" },
+        title: { ar: "إشارة حقل البيانات (Data) على السلكين: مثال 'A' و 'H'", en: "Data Field Waveform on Both Wires: 'A' & 'H'" },
+        type: "split",
+        lead: { ar: "رسم حقيقي للنبضات الكهربائية المرسلة لأول حرفين من كلمة 'AHMEDESE' مع توضيح قاعدة Bit Stuffing.", en: "Actual CAN_H & CAN_L pulses for the first two bytes ('A' & 'H') of 'AHMEDESE'." },
+        cards: [
+          { t: { ar: "1️⃣ الحرف 'A' (0x41)", en: "1️⃣ Char 'A' (0x41)" }, d: { ar: "يُرسل بالترتيب: 0 1 0 0 0 0 0 1 (كل بت يستغرق 2µs عند سرعة 500kbps).", en: "Sent MSB-first as: 0 1 0 0 0 0 0 1 (2µs per bit at 500kbps)." } },
+          { t: { ar: "2️⃣ الحرف 'H' (0x48)", en: "2️⃣ Char 'H' (0x48)" }, d: { ar: "يُرسل مباشرة بعده: 0 1 0 0 1 0 0 0.", en: "Follows immediately as: 0 1 0 0 1 0 0 0." } },
+          { t: { ar: "⚠️ قاعدة Bit Stuffing", en: "⚠️ Bit Stuffing Rule" }, d: { ar: "لوجود خمسة أصفار متتالية داخل 'A'، يقوم المديول بحقن بت 1 تلقائياً للحفاظ على التزامن.", en: "Five consecutive 0s trigger an automatic inserted 1-bit to keep clock sync." } }
+        ],
+        svg: SVGs.dataWaveVisual
+      },
+      {
+        ch: { ar: "المحور 4: فك تشفير الإشارة", en: "Chapter 4: Signal Decoding" },
+        title: { ar: "الإطار الكامل من SOF إلى EOF/IFS (111 بت)", en: "Complete CAN Frame: SOF to EOF/IFS (111 Bits)" },
+        type: "split",
+        lead: { ar: "التمثيل الكامل لكل حقل من حقول الإطار القياسي دون أي اختصار: من بداية SOF حتى نهاية EOF و IFS.", en: "Complete field-by-field representation from SOF all the way to ACK, EOF, and IFS." },
+        cards: [
+          { t: { ar: "🟢 البداية والتحكم (19 بت)", en: "🟢 Start & Control (19 bits)" }, d: { ar: "SOF (1) + ID 0x425 (11) + RTR (0) + IDE (0) + r0 (0) + DLC=8 (1000).", en: "SOF (1) + ID 0x425 (11) + RTR (0) + IDE (0) + r0 (0) + DLC=8 (1000)." } },
+          { t: { ar: "📦 حقل البيانات (64 بت)", en: "📦 Data Payload (64 bits)" }, d: { ar: "كلمة 'AHMEDESE' كاملةً (8 بايت: 0x41 0x48 0x4D 0x45 0x44 0x45 0x53 0x45).", en: "Full 'AHMEDESE' string (8 bytes: 0x41 0x48 0x4D 0x45 0x44 0x45 0x53 0x45)." } },
+          { t: { ar: "🔴 الخاتمة والحماية (28 بت)", en: "🔴 Trailer & Protection (28 bits)" }, d: { ar: "CRC (15) + DEL (1) + ACK Slot (0) + DEL (1) + EOF (7 وحدات متنحية 1111111) + IFS (3).", en: "CRC (15) + DEL (1) + ACK (0) + DEL (1) + EOF (1111111) + IFS (111)." } }
+        ],
+        svg: SVGs.fullCompleteTrame
+      },
+      {
+        ch: { ar: "المحور 4: فك تشفير الإشارة", en: "Chapter 4: Signal Decoding" },
+        title: { ar: "تفصيل البيانات المرسلة ('AHMEDESE') بت ببت", en: "Full Payload Decoding ('AHMEDESE') Byte-by-Byte" },
+        type: "table",
+        lead: { ar: "كل حرف يُرسل داخل الإطار كبايت (8 بت) من اليسار إلى اليمين (MSB أولاً).", en: "Each character is transmitted as an 8-bit byte (MSB first)." },
+        headers: { ar: ["البايت", "الحرف المرسل", "القيمة (HEX)", "القيمة الثنائية (Binary)", "العشري (DEC)"], en: ["Byte", "Char (ASCII)", "HEX", "Binary (8-bit)", "Decimal"] },
+        rows: [
+          { ar: ["Byte 0", "'A'", "0x41", "0100 0001", "65"], en: ["Byte 0", "'A'", "0x41", "0100 0001", "65"] },
+          { ar: ["Byte 1", "'H'", "0x48", "0100 1000", "72"], en: ["Byte 1", "'H'", "0x48", "0100 1000", "72"] },
+          { ar: ["Byte 2", "'M'", "0x4D", "0100 1101", "77"], en: ["Byte 2", "'M'", "0x4D", "0100 1101", "77"] },
+          { ar: ["Byte 3", "'E'", "0x45", "0100 0101", "69"], en: ["Byte 3", "'E'", "0x45", "0100 0101", "69"] },
+          { ar: ["Byte 4", "'D'", "0x44", "0100 0100", "68"], en: ["Byte 4", "'D'", "0x44", "0100 0100", "68"] },
+          { ar: ["Byte 5", "'E'", "0x45", "0100 0101", "69"], en: ["Byte 5", "'E'", "0x45", "0100 0101", "69"] },
+          { ar: ["Byte 6", "'S'", "0x53", "0101 0011", "83"], en: ["Byte 6", "'S'", "0x53", "0101 0011", "83"] },
+          { ar: ["Byte 7", "'E'", "0x45", "0100 0101", "69"], en: ["Byte 7", "'E'", "0x45", "0100 0101", "69"] }
+        ]
+      },
+
+      // 25-27: PIC18 PROTEUS CIRCUIT SLIDES
+      {
+        ch: { ar: "المحور 5: دائرة PIC18F43K22", en: "Chapter 5: PIC18F43K22 Circuit" },
+        title: { ar: "تشريح دائرة التحكم (PIC18F43K22 + MAX487)", en: "PIC18F43K22 + MAX487 Circuit Breakdown" },
+        type: "split",
+        lead: { ar: "تحليل المخطط الهندسي (Master & Slave للتحكم بـ 3 محركات).", en: "Analyzing the Proteus schematic (Master & Slave controlling 3 motors)." },
+        cards: [
+          { t: { ar: "🧠 المتحكمات (U1 Master & U2 Slave)", en: "🧠 U1 Master & U2 Slave (PIC18F43K22)" }, d: { ar: "شريحتا PIC18F43K22 لا تحتويان على وحدة CAN داخلية، لذا استُخدمت UART مع MAX487 (RS-485).", en: "PIC18F43K22 has no built-in CAN module; it uses UART with MAX487 (RS-485)." } },
+          { t: { ar: "🔄 محولات الإشارة (U4 & U3: MAX487)", en: "🔄 U4 & U3 Transceivers (MAX487)" }, d: { ar: "تحول الإشارة الرقمية إلى إشارة تفاضلية على سلكين (A و B) لمسافات طويلة.", en: "Convert TTL serial into differential A/B signals over twisted pair." } },
+          { t: { ar: "⚙️ مشغل المحركات (U5: ULN2004A)", en: "⚙️ U5 Motor Driver (ULN2004A)" }, d: { ar: "مصفوفة ترانزستورات دارلينجتون لقيادة 3 محركات DC مع مصابيح بيان.", en: "Darlington array driving 3 DC motors and status LEDs." } }
+        ],
+        svg: SVGs.pic18ProteusCircuit
+      },
+      {
+        ch: { ar: "المحور 5: دائرة PIC18F43K22", en: "Chapter 5: PIC18F43K22 Circuit" },
+        title: { ar: "تسلسل عمل الدائرة خطوة بخطوة", en: "Step-by-Step Circuit Operation" },
+        type: "grid4",
+        lead: { ar: "من ضغط الزر في وحدة Master حتى دوران المحركات في Slave.", en: "From Master button press to Slave motor rotation." },
+        items: [
+          { icon: "🎛️", t: { ar: "1. إدخال الأوامر", en: "1. Command Inputs" }, d: { ar: "تحديد حالة المحركات عبر مفاتيح MOTOR1..3 CMD (RA0..RA2).", en: "Set desired motor states via MOTOR1..3 switches (RA0..RA2)." } },
+          { icon: "🔘", t: { ar: "2. زر الإرسال", en: "2. Send Trigger" }, d: { ar: "الضغط على SEND PB (RB0) يطلق عملية إرسال الحزمة.", en: "Pressing SEND PB (RB0) triggers packet transmission." } },
+          { icon: "📡", t: { ar: "3. النقل التفاضلي", en: "3. Differential Bus" }, d: { ar: "تنتقل البيانات عبر MAX487 وسلكين محميين بمقاومات 120Ω (R5, R6).", en: "Data travels via MAX487 over 120Ω terminated lines (R5, R6)." } },
+          { icon: "🔄", t: { ar: "4. تشغيل المحركات", en: "4. Motor Actuation" }, d: { ar: "يفك U2 الشفرة ويفعّل مخارج ULN2004A لتدوير المحركات.", en: "U2 decodes command and drives ULN2004A outputs." } }
+        ]
+      },
+      {
+        ch: { ar: "المحور 5: دائرة PIC18F43K22", en: "Chapter 5: PIC18F43K22 Circuit" },
+        title: { ar: "مقارنة تقنية: MAX487 (RS-485) vs CAN Bus", en: "Technical Comparison: MAX487 vs CAN Bus" },
+        type: "table",
+        lead: { ar: "كلاهما يستخدم السلكين التفاضليين ومقاومات 120Ω، لكن الفرق في البروتوكول:", en: "Both share differential signaling and 120Ω resistors, differing in protocol:" },
+        headers: { ar: ["المعيار", "دائرة MAX487 (RS-485)", "شبكة CAN Bus"], en: ["Feature", "MAX487 (RS-485)", "CAN Bus Network"] },
+        rows: [
+          { ar: ["معمارية الشبكة", "Master / Slave (سيد وتابع)", "Multi-Master (الجميع متساوٍ)"], en: ["Architecture", "Master / Slave", "Multi-Master Peer-to-Peer"] },
+          { ar: ["منع التصادم", "برمجياً (Master يتحكم بالدور)", "عتادياً تلقائياً (Arbitration)"], en: ["Collision Handling", "Software Polling", "Hardware Bitwise Arbitration"] },
+          { ar: ["كشف الأخطاء", "يُبرمج يدوياً في الكود", "مدمج في العتاد (5 آليات + CRC)"], en: ["Error Detection", "Manual Software Checksum", "Built-in Hardware CRC + 5 Checks"] },
+          { ar: ["المشترك الفيزيائي", "إشارة تفاضلية + مقاومات 120Ω", "إشارة تفاضلية + مقاومات 120Ω"], en: ["Physical Layer", "Differential + 120Ω", "Differential + 120Ω"] }
+        ]
+      },
+
+      // 28-35: FRAME STRUCTURE
+      {
+        ch: { ar: "المحور 6: بنية الإطار", en: "Chapter 6: Frame Structure" },
+        title: { ar: "أنواع الإطارات الأربعة في CAN", en: "Four CAN Frame Types" },
+        type: "grid4",
+        lead: { ar: "يتواصل البروتوكول عبر 4 أنواع من الرسائل.", en: "CAN communicates using four standardized frame formats." },
+        items: [
+          { icon: "📨", t: { ar: "Data Frame", en: "Data Frame" }, d: { ar: "الرسالة الأساسية لنقل البيانات.", en: "Carries actual sensor/control payload." } },
+          { icon: "❓", t: { ar: "Remote Frame", en: "Remote Frame" }, d: { ar: "طلب بيانات من عقدة أخرى.", en: "Requests transmission of a specific ID." } },
+          { icon: "🚨", t: { ar: "Error Frame", en: "Error Frame" }, d: { ar: "إعلان فوري عن خطأ على السلك.", en: "Broadcast immediately upon error detection." } },
+          { icon: "⏳", t: { ar: "Overload Frame", en: "Overload Frame" }, d: { ar: "طلب مهلة زمنية قصيرة.", en: "Injects extra delay between frames." } }
+        ]
+      },
+      {
+        ch: { ar: "المحور 6: بنية الإطار", en: "Chapter 6: Frame Structure" },
+        title: { ar: "تشريح إطار البيانات القياسي (11-bit)", en: "Standard Data Frame Anatomy (11-bit)" },
+        type: "frame",
+        lead: { ar: "7 حقول متتالية بدقة متناهية.", en: "Seven sequential bit fields forming a complete frame." },
+        fields: [
+          { n: "SOF", b: "1b", c: "#475569", w: "6%" }, { n: "ID + RTR", b: "12b", c: "#0284c7", w: "19%" },
+          { n: "CTRL (IDE/r0/DLC)", b: "6b", c: "#7c3aed", w: "13%" }, { n: "Data", b: "0-64b", c: "#059669", w: "28%" },
+          { n: "CRC", b: "16b", c: "#d97706", w: "14%" }, { n: "ACK", b: "2b", c: "#e11d48", w: "10%" },
+          { n: "EOF", b: "7b", c: "#334155", w: "10%" }
+        ],
+        cards: [
+          { t: { ar: "🚀 SOF", en: "🚀 Start of Frame (SOF)" }, d: { ar: "بت سائد (0) ينبّه جميع العقد ببدء الإرسال.", en: "Single Dominant bit (0) synchronizing all idle nodes." } },
+          { t: { ar: "🏁 EOF", en: "🏁 End of Frame (EOF)" }, d: { ar: "7 بتات متنحية (1) تعلن نهاية الرسالة.", en: "7 Recessive bits (1) marking frame completion." } }
+        ]
+      },
+      {
+        ch: { ar: "المحور 6: بنية الإطار", en: "Chapter 6: Frame Structure" },
+        title: { ar: "حقل المعرّف (Arbitration ID)", en: "Arbitration ID Field (11-bit)" },
+        type: "split",
+        lead: { ar: "يحدد هوية البيانات وأولويتها في آنٍ واحد.", en: "Defines both message content identity and bus priority." },
+        cards: [
+          { t: { ar: "🔢 2048 معرّف", en: "🔢 2048 Unique IDs" }, d: { ar: "من 0x000 (أعلى أولوية) إلى 0x7FF.", en: "Ranges from 0x000 (highest priority) to 0x7FF." } },
+          { t: { ar: "🏷️ يصف المحتوى", en: "🏷️ Content-Addressed" }, d: { ar: "لا يحمل عنوان المستلم بل نوع المعلومة.", en: "Identifies data meaning rather than receiver address." } },
+          { t: { ar: "⚖️ حسم التصادم", en: "⚖️ Priority Resolution" }, d: { ar: "الرقم الأصغر يفوز دائماً.", en: "Lower numerical ID always wins bus arbitration." } }
+        ],
+        svg: SVGs.arbitration
+      },
+      {
+        ch: { ar: "المحور 6: بنية الإطار", en: "Chapter 6: Frame Structure" },
+        title: { ar: "نظام البث والفلترة (Broadcast & Filter)", en: "Broadcast & Hardware Filtering" },
+        type: "split",
+        lead: { ar: "نموذج الناشر والمشترك (Publisher / Subscriber).", en: "Publisher / Subscriber communication model." },
+        cards: [
+          { t: { ar: "📡 بث عام", en: "📡 Bus-Wide Broadcast" }, d: { ar: "الرسالة تصل لكل العقد على السلك.", en: "Every transmitted frame reaches all connected nodes." } },
+          { t: { ar: "🎛️ فلاتر القبول", en: "🎛️ Acceptance Filters" }, d: { ar: "كل عقدة تلتقط المعرّفات التي تهمها فقط.", en: "Nodes configure masks/filters to accept only relevant IDs." } },
+          { t: { ar: "⚡ توفير المعالج", en: "⚡ Zero CPU Overhead" }, d: { ar: "العتاد يرفض الرسائل غير المطابقة.", en: "Unwanted frames are discarded in hardware." } }
+        ],
+        svg: SVGs.broadcastFilter
+      },
+      {
+        ch: { ar: "المحور 6: بنية الإطار", en: "Chapter 6: Frame Structure" },
+        title: { ar: "حقل التحكم (Control Field — 6 bits)", en: "Control Field (6 bits)" },
+        type: "grid3",
+        lead: { ar: "يحدد نوع الإطار وطول البيانات.", en: "Specifies frame format and payload byte count." },
+        items: [
+          { icon: "🆔", t: { ar: "IDE Bit", en: "IDE Bit" }, d: { ar: "0 للإطار القياسي، 1 للموسع.", en: "0 for Standard 11-bit, 1 for Extended 29-bit." } },
+          { icon: "🔒", t: { ar: "r0 Bit", en: "Reserved Bit (r0)" }, d: { ar: "بت محجوز للتطوير المستقبلي.", en: "Reserved for future protocol extensions." } },
+          { icon: "📏", t: { ar: "DLC (4 bits)", en: "DLC (4 bits)" }, d: { ar: "عدد البايتات المرسلة (0 إلى 8).", en: "Data Length Code indicating 0 to 8 bytes." } }
+        ]
+      },
+      {
+        ch: { ar: "المحور 6: بنية الإطار", en: "Chapter 6: Frame Structure" },
+        title: { ar: "حقل البيانات (Data Field)", en: "Data Payload Field (0–8 Bytes)" },
+        type: "grid2",
+        lead: { ar: "الحمولة الفعلية للرسالة (حتى 8 بايت).", en: "Actual user data carried inside the frame." },
+        items: [
+          { icon: "📦", t: { ar: "سرعة الاستجابة", en: "Low Latency Guarantee" }, d: { ar: "صغر الحجم يمنع احتكار الشبكة.", en: "Compact 8-byte max prevents bus monopolization." } },
+          { icon: "🧩", t: { ar: "تعبئة ذكية", en: "Signal Bit-Packing" }, d: { ar: "دمج عدة قراءات في إطار واحد.", en: "Multiple sensor signals can be packed into 64 bits." } }
+        ]
+      },
+      {
+        ch: { ar: "المحور 6: بنية الإطار", en: "Chapter 6: Frame Structure" },
+        title: { ar: "فحص السلامة (CRC) والتأكيد (ACK)", en: "CRC Integrity & ACK Slot" },
+        type: "grid2",
+        lead: { ar: "ضمان وصول البيانات دون أي تشويه.", en: "Ensuring error-free delivery across the bus." },
+        items: [
+          { icon: "🧮", t: { ar: "CRC (15-bit)", en: "15-bit CRC Checksum" }, d: { ar: "معادلة رياضية لكشف أي تغير في البتات.", en: "Polynomial check detecting burst and bit errors." } },
+          { icon: "✅", t: { ar: "ACK Slot", en: "Immediate ACK Slot" }, d: { ar: "تؤكد العقد المستلمة الاستلام بوضع بت 0.", en: "Receivers drive Dominant 0 to confirm valid reception." } }
+        ]
+      },
+      {
+        ch: { ar: "المحور 6: بنية الإطار", en: "Chapter 6: Frame Structure" },
+        title: { ar: "الإطار القياسي vs الإطار الموسع", en: "Standard (2.0A) vs Extended (2.0B)" },
+        type: "table",
+        lead: { ar: "الفرق بين CAN 2.0A و CAN 2.0B.", en: "Comparing 11-bit and 29-bit identifier formats." },
+        headers: { ar: ["المعيار", "Standard (2.0A)", "Extended (2.0B)"], en: ["Parameter", "Standard (2.0A)", "Extended (2.0B)"] },
+        rows: [
+          { ar: ["طول المعرّف", "11 bit", "29 bit"], en: ["ID Length", "11 bits", "29 bits"] },
+          { ar: ["عدد المعرّفات", "2,048", "536 مليون"], en: ["Total IDs", "2,048", "536+ Million"] },
+          { ar: ["الاستخدام", "السيارات والأنظمة المدمجة", "الشاحنات الثقيلة J1939"], en: ["Typical Use", "Passenger Cars & Embedded", "Heavy Trucks (SAE J1939)"] }
+        ]
+      },
+
+      // 36-41: ARBITRATION & TIMING
+      {
+        ch: { ar: "المحور 7: التحكيم والتوقيت", en: "Chapter 7: Arbitration & Timing" },
+        title: { ar: "التحكيم غير المدمر (CSMA/CD + AMP)", en: "Non-Destructive Bitwise Arbitration" },
+        type: "split",
+        lead: { ar: "حل التصادمات في الزمن الحقيقي دون ضياع بت واحد.", en: "Zero-time collision resolution without corrupting the winning frame." },
+        cards: [
+          { t: { ar: "👂 الاستماع", en: "👂 Carrier Sense" }, d: { ar: "انتظار خلو السلك قبل البدء.", en: "Nodes wait for bus idle before transmitting SOF." } },
+          { t: { ar: "👁️ المراقبة", en: "👁️ Bit-by-Bit Monitoring" }, d: { ar: "مقارنة ما يُرسل بما هو على السلك.", en: "Transmitters read back every bit while sending." } },
+          { t: { ar: "🏆 الفوز للأصغر", en: "🏆 Lowest ID Wins" }, d: { ar: "البت 0 يغلب 1 فتستمر الرسالة الأهم.", en: "Dominant 0 overwrites Recessive 1; loser backs off." } }
+        ],
+        svg: SVGs.arbitration
+      },
+      {
+        ch: { ar: "المحور 7: التحكيم والتوقيت", en: "Chapter 7: Arbitration & Timing" },
+        title: { ar: "مثال عملي على التحكيم", en: "Arbitration Walkthrough Example" },
+        type: "split",
+        lead: { ar: "تصادم لحظي بين المكابح (0x100) والمكيف (0x180).", en: "Simultaneous transmission by ABS (0x100) and A/C (0x180)." },
+        cards: [
+          { t: { ar: "1️⃣ البداية", en: "1️⃣ Matching Prefix" }, d: { ar: "تتطابق البتات 10 و9 و8 (0, 0, 1) لكلا الرسالتين.", en: "Bits 10, 9, and 8 match (0, 0, 1) on both nodes." } },
+          { t: { ar: "2️⃣ لحظة الحسم", en: "2️⃣ Decision at Bit 7" }, d: { ar: "المكابح ترسل 0 والمكيف يرسل 1.", en: "ABS sends 0, A/C sends 1; bus becomes 0." } },
+          { t: { ar: "3️⃣ النتيجة", en: "3️⃣ Seamless Continuation" }, d: { ar: "ينسحب المكيف فوراً وتكمل المكابح بلا تأخير.", en: "A/C switches to listen mode; ABS finishes uninterrupted." } }
+        ],
+        svg: SVGs.arbitration
+      },
+      {
+        ch: { ar: "المحور 7: التحكيم والتوقيت", en: "Chapter 7: Arbitration & Timing" },
+        title: { ar: "حشو البتات (Bit Stuffing)", en: "Bit Stuffing Rule" },
+        type: "grid2",
+        lead: { ar: "الحفاظ على التزامن دون سلك ساعة.", en: "Maintaining clock synchronization without a dedicated clock wire." },
+        items: [
+          { icon: "⏱️", t: { ar: "الهدف", en: "Clock Edge Generation" }, d: { ar: "توفير حواف إشارة لضبط ساعات العقد.", en: "Ensures frequent signal transitions for PLL resync." } },
+          { icon: "➕", t: { ar: "القاعدة", en: "5-Bit Rule" }, d: { ar: "بعد 5 بتات متشابهة، يُحقن بت معاكس تلقائياً.", en: "After 5 identical bits, an opposite stuff bit is inserted." } }
+        ]
+      },
+      {
+        ch: { ar: "المحور 7: التحكيم والتوقيت", en: "Chapter 7: Arbitration & Timing" },
+        title: { ar: "تشريح زمن البت (Bit Timing)", en: "Nominal Bit Time Segments" },
+        type: "split",
+        lead: { ar: "تقسيم البت إلى وحدات Time Quanta (Tq).", en: "Each bit is divided into discrete Time Quanta (Tq)." },
+        cards: [
+          { t: { ar: "1️⃣ Sync Seg", en: "1️⃣ Sync Segment (1 Tq)" }, d: { ar: "مزامنة بداية البت (1 Tq).", en: "Synchronizes bit edges across nodes." } },
+          { t: { ar: "2️⃣ Prop Seg", en: "2️⃣ Propagation Segment" }, d: { ar: "تعويض تأخير انتشار الإشارة.", en: "Compensates for physical cable propagation delays." } },
+          { t: { ar: "3️⃣ Phase 1 & 2", en: "3️⃣ Phase Segments 1 & 2" }, d: { ar: "تحديد نقطة قراءة العينة.", en: "Positions the exact bit sampling point." } }
+        ],
+        svg: SVGs.bitTiming
+      },
+      {
+        ch: { ar: "المحور 7: التحكيم والتوقيت", en: "Chapter 7: Arbitration & Timing" },
+        title: { ar: "نقطة أخذ العينة (Sample Point)", en: "Bit Sample Point" },
+        type: "split",
+        lead: { ar: "تحديد اللحظة المثالية لقراءة قيمة البت.", en: "The exact instant when the controller reads bus voltage." },
+        cards: [
+          { t: { ar: "🎯 النسبة المثالية", en: "🎯 Optimal Percentage" }, d: { ar: "تُضبط عند 75% إلى 87.5% من زمن البت.", en: "Typically configured between 75% and 87.5% of bit time." } },
+          { t: { ar: "🌊 استقرار الجهد", en: "🌊 Signal Settling" }, d: { ar: "تضمن انتهاء التذبذبات قبل القراءة.", en: "Ensures ringing has settled before sampling." } },
+          { t: { ar: "⚙️ التوحيد", en: "⚙️ Network Consistency" }, d: { ar: "يجب تطابقها في جميع عقد الشبكة.", en: "Must match across all nodes on the same bus." } }
+        ],
+        svg: SVGs.bitTiming
+      },
+      {
+        ch: { ar: "المحور 7: التحكيم والتوقيت", en: "Chapter 7: Arbitration & Timing" },
+        title: { ar: "التزامن المستمر (Synchronization)", en: "Hard & Soft Resynchronization" },
+        type: "grid2",
+        lead: { ar: "كيف تبقى العقد متزامنة طوال الرسالة؟", en: "Keeping oscillators aligned without a shared clock." },
+        items: [
+          { icon: "🔄", t: { ar: "Hard Sync", en: "Hard Synchronization" }, d: { ar: "يحدث عند بداية الإطار (SOF).", en: "Occurs once on the falling edge of SOF." } },
+          { icon: "🎛️", t: { ar: "Resynchronization", en: "Dynamic Resync" }, d: { ar: "تعديل مستمر لتعويض فروقات الكريستال.", en: "Adjusts phase segments on recessive-to-dominant edges." } }
+        ]
+      },
+
+      // 42-46: RELIABILITY
+      {
+        ch: { ar: "المحور 8: الموثوقية والأخطاء", en: "Chapter 8: Reliability & Errors" },
+        title: { ar: "آليات كشف الأخطاء الخمس", en: "5 Built-In Error Detection Mechanisms" },
+        type: "grid3",
+        lead: { ar: "أعلى درجات الأمان في الاتصالات الصناعية.", en: "Very low undetected error rate under specified operating conditions." },
+        items: [
+          { icon: "👁️", t: { ar: "Bit Monitoring", en: "Bit Monitoring" }, d: { ar: "مقارنة المرسل بما على السلك.", en: "Transmitter verifies every sent bit on the bus." } },
+          { icon: "🧮", t: { ar: "CRC Check", en: "15-bit CRC" }, d: { ar: "التحقق الرياضي من سلامة الإطار.", en: "Receivers validate frame integrity mathematically." } },
+          { icon: "✅", t: { ar: "ACK Check", en: "ACK Verification" }, d: { ar: "التأكد من استلام عقدة واحدة على الأقل.", en: "Transmitter checks for Dominant ACK bit." } }
+        ]
+      },
+      {
+        ch: { ar: "المحور 8: الموثوقية والأخطاء", en: "Chapter 8: Reliability & Errors" },
+        title: { ar: "أخطاء البنية والحشو (Stuff & Form)", en: "Stuff & Form Error Checks" },
+        type: "grid2",
+        lead: { ar: "مراقبة صارمة لقواعد الإطار.", en: "Strict hardware validation of framing rules." },
+        items: [
+          { icon: "🔢", t: { ar: "Bit Stuff Error", en: "Bit Stuff Error" }, d: { ar: "ظهور 6 بتات متشابهة متتالية.", en: "Triggered if 6 consecutive identical bits appear." } },
+          { icon: "📐", t: { ar: "Form Error", en: "Form Error" }, d: { ar: "تغير قيمة بت ثابت مثل EOF.", en: "Triggered if fixed delimiters (CRC/ACK/EOF) are corrupted." } }
+        ]
+      },
+      {
+        ch: { ar: "المحور 8: الموثوقية والأخطاء", en: "Chapter 8: Reliability & Errors" },
+        title: { ar: "إطار الخطأ وإعادة الإرسال", en: "Error Frames & Auto-Retransmission" },
+        type: "grid2",
+        lead: { ar: "استجابة فورية لأي تشويش.", en: "Immediate bus recovery upon noise interference." },
+        items: [
+          { icon: "📢", t: { ar: "Error Flag", en: "Active Error Flag" }, d: { ar: "إرسال 6 بتات سائدة لإلغاء الرسالة المشوهة.", en: "6 Dominant bits alert all nodes to discard the frame." } },
+          { icon: "🔁", t: { ar: "إعادة تلقائية", en: "Hardware Auto-Retry" }, d: { ar: "يعيد العتاد الإرسال فوراً دون تدخل المبرمج.", en: "Controller automatically retransmits without CPU intervention." } }
+        ]
+      },
+      {
+        ch: { ar: "المحور 8: الموثوقية والأخطاء", en: "Chapter 8: Reliability & Errors" },
+        title: { ar: "عزل العقدة المعيبة (Fault Confinement)", en: "Fault Confinement Counters (TEC/REC)" },
+        type: "split",
+        lead: { ar: "حماية الشبكة من عقدة تالفة.", en: "Preventing a defective node from bringing down the entire bus." },
+        cards: [
+          { t: { ar: "📊 عدادات TEC / REC", en: "📊 TEC & REC Counters" }, d: { ar: "تتبع أخطاء الإرسال والاستقبال لكل عقدة.", en: "Transmit and Receive Error Counters track node health." } },
+          { t: { ar: "➕ آلية الحساب", en: "➕ Counter Scoring" }, d: { ar: "+8 عند الخطأ، و -1 عند النجاح.", en: "+8 per error event, -1 per successful frame." } },
+          { t: { ar: "🛑 الفصل الذاتي", en: "🛑 Self-Isolation" }, d: { ar: "عزل العقدة عند تجاوز العداد 255.", en: "Node disconnects automatically if TEC exceeds 255." } }
+        ],
+        svg: SVGs.errorState
+      },
+      {
+        ch: { ar: "المحور 8: الموثوقية والأخطاء", en: "Chapter 8: Reliability & Errors" },
+        title: { ar: "حالات العقدة الثلاث (Node States)", en: "Three Error Confinement States" },
+        type: "split",
+        lead: { ar: "تدرج العقدة حسب مستوى الأخطاء.", en: "State machine governing node participation." },
+        cards: [
+          { t: { ar: "🟢 Error Active", en: "🟢 Error Active (TEC < 128)" }, d: { ar: "الوضع الطبيعي بكامل الصلاحيات.", en: "Normal operation with full bus privileges." } },
+          { t: { ar: "🟡 Error Passive", en: "🟡 Error Passive (TEC ≥ 128)" }, d: { ar: "وضع تحذيري دون إزعاج الشبكة.", en: "Warning state; sends passive error flags only." } },
+          { t: { ar: "🔴 Bus Off", en: "🔴 Bus Off (TEC > 255)" }, d: { ar: "عزل تام لحين إعادة التهيئة.", en: "Disconnected from bus until software reset." } }
+        ],
+        svg: SVGs.errorState
+      },
+
+      // 47-55: EVOLUTION & APPLICATIONS
+      {
+        ch: { ar: "المحور 9: التطور والتطبيقات", en: "Chapter 9: Evolution & Applications" },
+        title: { ar: "تطور البروتوكول: CAN FD & CAN XL", en: "Protocol Evolution: CAN FD & CAN XL" },
+        type: "table",
+        lead: { ar: "مواكبة متطلبات السيارات الذكية والقيادة الذاتية.", en: "Next-generation CAN standards for high-bandwidth systems." },
+        headers: { ar: ["الميزة", "Classic CAN", "CAN FD", "CAN XL"], en: ["Feature", "Classic CAN", "CAN FD", "CAN XL"] },
+        rows: [
+          { ar: ["حجم البيانات", "8 Bytes", "64 Bytes", "2048 Bytes"], en: ["Max Payload", "8 Bytes", "64 Bytes", "2048 Bytes"] },
+          { ar: ["السرعة", "1 Mbps", "8 Mbps", "10+ Mbps"], en: ["Data Bit Rate", "1 Mbps", "8 Mbps", "10+ Mbps"] },
+          { ar: ["الاستخدام", "التحكم القياسي", "الأنظمة الحديثة", "القيادة الذاتية"], en: ["Application", "Standard Control", "Modern ECUs", "Autonomous Vehicles"] }
+        ]
+      },
+      {
+        ch: { ar: "المحور 9: التطور والتطبيقات", en: "Chapter 9: Evolution & Applications" },
+        title: { ar: "مقارنة شاملة: CAN vs UART vs SPI/I2C", en: "Protocol Comparison: CAN vs UART vs SPI/I2C" },
+        type: "table",
+        lead: { ar: "اختيار البروتوكول الأنسب لمشروعك.", en: "Choosing the right communication bus for your hardware." },
+        headers: { ar: ["البروتوكول", "المسافة", "مناعة الضجيج", "المعمارية"], en: ["Protocol", "Max Distance", "Noise Immunity", "Topology"] },
+        rows: [
+          { ar: ["UART", "< 2m", "ضعيفة", "نقطة لنقطة"], en: ["UART", "< 2m", "Low", "Point-to-Point"] },
+          { ar: ["SPI / I2C", "< 0.5m", "ضعيفة جداً", "Master / Slave"], en: ["SPI / I2C", "< 0.5m", "Very Low", "Master / Slave"] },
+          { ar: ["CAN Bus", "حتى 1000m", "ممتازة", "Multi-Master"], en: ["CAN Bus", "Up to 1000m", "Excellent", "Multi-Master Bus"] }
+        ]
+      },
+      {
+        ch: { ar: "المحور 9: التطور والتطبيقات", en: "Chapter 9: Evolution & Applications" },
+        title: { ar: "البروتوكولات العليا (CANopen / J1939 / OBD-II)", en: "Higher-Layer Protocols on CAN" },
+        type: "grid3",
+        lead: { ar: "معايير مبنية فوق الطبقتين الفيزيائية والربط.", en: "Application-layer standards built atop CAN." },
+        items: [
+          { icon: "🏭", t: { ar: "CANopen", en: "CANopen" }, d: { ar: "الروبوتات والأتمتة الصناعية.", en: "Robotics, motion control, and factory automation." } },
+          { icon: "🚛", t: { ar: "SAE J1939", en: "SAE J1939" }, d: { ar: "الشاحنات والمعدات الثقيلة.", en: "Heavy-duty trucks, buses, and agricultural machinery." } },
+          { icon: "🩺", t: { ar: "OBD-II", en: "OBD-II (ISO 15765)" }, d: { ar: "منفذ تشخيص أعطال السيارات.", en: "Standardized vehicle diagnostics port." } }
+        ]
+      },
+      {
+        ch: { ar: "المحور 9: التطور والتطبيقات", en: "Chapter 9: Evolution & Applications" },
+        title: { ar: "تطبيق عملي: شبكة ري ذكية موزعة", en: "Case Study: Distributed Smart Irrigation" },
+        type: "split",
+        lead: { ar: "ربط الحساسات والمضخات في مزرعة واسعة.", en: "Connecting soil sensors and valves across a large farm." },
+        cards: [
+          { t: { ar: "🌱 عقد الرطوبة", en: "🌱 Soil Sensor Nodes" }, d: { ar: "إرسال قراءات التربة دورياً.", en: "Periodically broadcast moisture and temperature." } },
+          { t: { ar: "🚰 عقد الصمامات", en: "🚰 Valve Actuator Nodes" }, d: { ar: "تشغيل المضخات بأوامر الشبكة.", en: "Control pumps and solenoid valves via CAN commands." } },
+          { t: { ar: "🖥️ وحدة المراقبة", en: "🖥️ Central Gateway" }, d: { ar: "عرض البيانات وإطلاق التنبيهات.", en: "Logs telemetry and triggers emergency shutdowns." } }
+        ],
+        svg: SVGs.smartIrrigation
+      },
+      {
+        ch: { ar: "المحور 9: التطور والتطبيقات", en: "Chapter 9: Evolution & Applications" },
+        title: { ar: "جدول توزيع الأولويات في المشروع", en: "Project ID Priority Allocation Table" },
+        type: "table",
+        lead: { ar: "ترتيب المعرّفات يضمن استجابة الطوارئ أولاً.", en: "Structured ID assignment guarantees emergency response." },
+        headers: { ar: ["المعرّف", "الأولوية", "المرسل", "الوظيفة"], en: ["CAN ID", "Priority", "Sender Node", "Payload Function"] },
+        rows: [
+          { ar: ["0x010", "قصوى", "حساس الضغط", "إيقاف طارئ للمضخة"], en: ["0x010", "Critical", "Pressure Sensor", "Emergency Pump Stop"] },
+          { ar: ["0x100", "عالية", "وحدة التحكم", "فتح/غلق الصمامات"], en: ["0x100", "High", "Controller", "Valve Open/Close Command"] },
+          { ar: ["0x205", "متوسطة", "عقدة التربة", "قراءة الرطوبة والحرارة"], en: ["0x205", "Medium", "Soil Node", "Moisture & Temp Telemetry"] },
+          { ar: ["0x400", "منخفضة", "جميع العقد", "نبضة حياة (Heartbeat)"], en: ["0x400", "Low", "All Nodes", "Periodic Heartbeat"] }
+        ]
+      },
+
+      // 61-64: V8 ADDED TECHNICAL SLIDES
+      {
+        ch: { ar: "ملحق هندسي (v8)", en: "Engineering Appendix (v8)" },
+        title: { ar: "ضبط توقيت الكريستالة 8MHz عند 500kbps", en: "8MHz Crystal Bit Timing at 500kbps" },
+        type: "grid3",
+        lead: { ar: "لماذا يؤدي نسيان معامل MCP_8MHZ إلى نصف السرعة الفعلية؟", en: "Why omitting MCP_8MHZ halves the actual bus speed." },
+        items: [
+          { icon: "⏱️", t: { ar: "خطأ التردد الافتراضي", en: "Default Clock Mismatch" }, d: { ar: "إذا افترضت المكتبة 16MHz واللوحة 8MHz، يعمل الناقل فعلياً بسرعة 250kbps وزمن بت 4µs.", en: "If the library assumes 16MHz on an 8MHz board, actual rate drops to 250kbps (4µs/bit)." } },
+          { icon: "🎯", t: { ar: "نقطة العينة 62.5%", en: "62.5% Sample Point" }, d: { ar: "مثال على إعداد شائع لـ 8MHz عند 500kbps: عدد 8 Tq (1+1+3+3) يعطي نقطة عينة 62.5%.", en: "Common 8MHz/500kbps config: 8 Tq (1+1+3+3) yields a 62.5% sample point." } },
+          { icon: "🧩", t: { ar: "المكتبة والإصدار", en: "Verify Your Library" }, d: { ar: "تحقق دائماً من إصدار مكتبة MCP2515 لديك وطريقة تمرير تردد الكريستالة في CAN.begin().", en: "Always verify your library version and how crystal frequency is passed to begin()." } }
+        ]
+      },
+      {
+        ch: { ar: "ملحق هندسي (v8)", en: "Engineering Appendix (v8)" },
+        title: { ar: "لماذا لا يعمل مشروعي؟ (أكثر 6 أعطال)", en: "Why Isn't My Project Working? (Top 6 Faults)" },
+        type: "grid3",
+        lead: { ar: "قائمة فحص سريعة عند غياب الاتصال بين عقدتي CAN.", en: "Quick checklist when two CAN nodes fail to communicate." },
+        items: [
+          { icon: "🔇", t: { ar: "غياب ACK / عقدة واحدة", en: "No ACK / Single Node" }, d: { ar: "المرسل يعيد الإرسال إلى ما لا نهاية بلا مستلم. للاختبار المنفرد استخدم وضع Loopback.", en: "A lone TX retries forever. Use Loopback mode for single-node testing." } },
+          { icon: "🔌", t: { ar: "مقاومة 120Ω و H/L", en: "120Ω & H/L Polarity" }, d: { ar: "تأكد من تركيب 120Ω في الطرفين فقط (60Ω إجمالاً) وتوصيل H مع H و L مع L.", en: "Ensure two 120Ω terminators (60Ω total) and straight H-H / L-L wiring." } },
+          { icon: "⚙️", t: { ar: "CS والأرضي المشترك", en: "CS Pin & Common GND" }, d: { ar: "تحقق من رقم طرف CS في الكود (D10 أو D9) وربط GND بين الدوائر والراسم.", en: "Verify CS pin matches code (D10/D9) and ensure common GND." } }
+        ]
+      },
+      {
+        ch: { ar: "ملحق هندسي (v8)", en: "Engineering Appendix (v8)" },
+        title: { ar: "تنبيهات أمان الأوسيلوسكوب (Scope Safety)", en: "Oscilloscope Safety Guidelines" },
+        type: "grid2",
+        lead: { ar: "إجراءات ضرورية لحماية الجهاز واللوحة أثناء القياس.", en: "Essential precautions to protect your scope and PCB." },
+        items: [
+          { icon: "⚠️", t: { ar: "مشبك الأرضي (Ground Clip)", en: "Ground Clip Hazard" }, d: { ar: "مشبك الأرضي في الأوسيلوسكوب مرتبط بأرضي الكهرباء؛ لا تصله أبداً بخط CAN_H أو CAN_L.", en: "Scope ground clip is earth-referenced; never attach it to CAN_H or CAN_L." } },
+          { icon: "🔁", t: { ar: "وضع DC Coupling", en: "Use DC Coupling" }, d: { ar: "استخدم DC Coupling على CH1 وCH2 معاً لقياس الجهود الحقيقية (1.5V–3.5V) وتفادي تشويه AC.", en: "Use DC coupling on both channels to read true 1.5V–3.5V levels without AC tilt." } }
+        ]
+      },
+      {
+        ch: { ar: "ملحق هندسي (v8)", en: "Engineering Appendix (v8)" },
+        title: { ar: "المراجع والمعايير الهندسية", en: "Technical References & Standards" },
+        type: "grid3",
+        lead: { ar: "مصادر موثوقة للتعمق في البروتوكول والعتاد.", en: "Authoritative sources for deeper study." },
+        items: [
+          { icon: "📘", t: { ar: "ISO 11898-1 / -2", en: "ISO 11898-1 / -2" }, d: { ar: "المعيار الدولي لطبقة ربط البيانات والطبقة الفيزيائية عالية السرعة.", en: "International standard for CAN data link and high-speed physical layer." } },
+          { icon: "📄", t: { ar: "Bosch CAN 2.0 Spec", en: "Bosch CAN 2.0 Spec" }, d: { ar: "الوثيقة المرجعية الأصلية من شركة Bosch للإطارين القياسي والموسع.", en: "Original Robert Bosch specification for CAN 2.0A and 2.0B." } },
+          { icon: "🔧", t: { ar: "MCP2515 / TJA1050", en: "MCP2515 / TJA1050" }, d: { ar: "أوراق البيانات الرسمية (Datasheets) من Microchip وNXP لضبط التوقيت والجهود.", en: "Official Microchip & NXP datasheets for bit timing and electrical specs." } }
+        ]
+      },
+      {
+        ch: { ar: "المحور 9: التطور والتطبيقات", en: "Chapter 9: Evolution & Applications" },
+        title: { ar: "الخلاصة الهندسية", en: "Engineering Summary" },
+        type: "hero",
+        lead: { ar: "سلكان مجدولان + تحكيم ذكي + حماية ذاتية = معيار لا غنى عنه.", en: "Twisted pair + lossless arbitration + fault confinement = unmatched reliability." },
+        stats: [
+          { v: "Simple", l: { ar: "توصيل اقتصادي", en: "Cost-Effective Wiring" } },
+          { v: "Deterministic", l: { ar: "أولوية مضمونة", en: "Guaranteed Priority" } },
+          { v: "Reliable", l: { ar: "موثوقية صناعية", en: "Industrial Grade" } }
+        ],
+        svg: SVGs.heroBus
+      }
+    ];
+
+    let current = 0;
+    const stage = document.getElementById('stage');
+    const counter = document.getElementById('counter');
+    const chapterName = document.getElementById('chapterName');
+    const topProgress = document.getElementById('topProgress');
+    const drawer = document.getElementById('drawer');
+    const drawerList = document.getElementById('drawerList');
+    const langBtn = document.getElementById('langBtn');
+    const indexBtn = document.getElementById('indexBtn');
+    const drawerTitle = document.getElementById('drawerTitle');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+
+    function t(val) {
+      if (typeof val === 'object' && val !== null) return val[lang] || val['ar'];
+      return val;
+    }
+
+    function buildDrawer() {
+      drawerList.innerHTML = '';
+      slides.forEach((s, i) => {
+        const item = document.createElement('div');
+        item.className = 'drawer-item' + (i === current ? ' active' : '');
+        item.id = `d-item-${i}`;
+        item.innerHTML = `<span class="mono" style="color:var(--cyan);">${String(i+1).padStart(2,'0')}</span> <span>${t(s.title)}</span>`;
+        item.onclick = () => { go(i); toggleDrawer(); };
+        drawerList.appendChild(item);
+      });
+    }
+
+    function toggleLang() {
+      lang = lang === 'ar' ? 'en' : 'ar';
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+
+      langBtn.textContent = lang === 'ar' ? '🌐 English' : '🌐 عربي';
+      indexBtn.textContent = lang === 'ar' ? `☰ فهرس الشرائح (${slides.length})` : `☰ Slides Index (${slides.length})`;
+      drawerTitle.textContent = lang === 'ar' ? `فهرس العرض (${slides.length} شريحة)` : `Presentation Index (${slides.length})`;
+      prevBtn.textContent = lang === 'ar' ? '→' : '←';
+      nextBtn.textContent = lang === 'ar' ? '←' : '→';
+      const fsBtn = document.getElementById('fsBtn');
+      if (fsBtn) {
+        const isFs = !!document.fullscreenElement;
+        fsBtn.textContent = isFs
+          ? (lang === 'ar' ? '✕ خروج من التكبير' : '✕ Exit Fullscreen')
+          : (lang === 'ar' ? '⛶ ملء الشاشة (F11)' : '⛶ Fullscreen (F11)');
+      }
+      const rTitle = document.getElementById('rotateTitle');
+      const rDesc = document.getElementById('rotateDesc');
+      if (rTitle) rTitle.textContent = lang === 'ar' ? 'يرجى تدوير الهاتف بالعرض' : 'Please Rotate Your Device';
+      if (rDesc) rDesc.textContent = lang === 'ar'
+        ? 'للحصول على أفضل تجربة عرض احترافية للشرائح والمخططات، قم بتدوير هاتفك إلى الوضع الأفقي (Landscape).'
+        : 'For the best presentation experience and full diagrams, please rotate your phone to Landscape mode.';
+
+  
+      buildDrawer();
+      renderSlide(current);
+    }
+
+    function toggleDrawer() { drawer.classList.toggle('open'); }
+
+    function renderSlide(idx) {
+      const s = slides[idx];
+      let html = `<div class="slide-enter">`;
+      html += `<div class="chapter-tag anim-up" style="animation-delay:0.04s">${idx + 1} • ${t(s.ch)}</div>`;
+
+      if (s.type === 'hero') {
+        html += `<div class="g-2">
+          <div>
+            <h1 class="anim-up" style="animation-delay:0.1s">${t(s.title)}</h1>
+            <p class="lead anim-up" style="animation-delay:0.18s">${t(s.lead)}</p>
+            <div class="g-3 anim-up" style="animation-delay:0.26s">
+              ${s.stats.map(st => `<div class="card" style="text-align:center; padding:0.95rem;">
+                <div class="mono" style="font-size:1.4rem; font-weight:700; color:var(--cyan);">${st.v}</div>
+                <div style="font-size:0.84rem; color:var(--muted); margin-top:0.2rem;">${t(st.l)}</div>
+              </div>`).join('')}
+            </div>
+          </div>
+          <div class="svg-panel anim-up" style="animation-delay:0.22s">${s.svg}</div>
+        </div>`;
+      } 
+      else if (s.type === 'split') {
+        html += `<h2 class="anim-up" style="animation-delay:0.08s">${t(s.title)}</h2>
+                 <p class="lead anim-up" style="animation-delay:0.14s">${t(s.lead)}</p>
+                 <div class="g-2">
+                   <div style="display:flex; flex-direction:column; gap:0.85rem;">
+                     ${s.cards.map((c, i) => `<div class="card anim-up" style="animation-delay:${0.2 + i*0.07}s">
+                       <h3>${t(c.t)}</h3><p>${t(c.d)}</p>
+                     </div>`).join('')}
+                   </div>
+                   <div class="svg-panel anim-up" style="animation-delay:0.22s">${s.svg}</div>
+                 </div>`;
+      }
+      else if (s.type === 'code') {
+        html += `<h2 class="anim-up" style="animation-delay:0.08s">${t(s.title)}</h2>
+                 <p class="lead anim-up" style="animation-delay:0.14s">${t(s.lead)}</p>
+                 <div class="code-box anim-up" style="animation-delay:0.2s">
+                   ${s.lines.map(l => `<div class="code-line">
+                     <span class="code-txt">${l.c}</span>
+                     <span class="code-note" style="direction:${lang==='ar'?'rtl':'ltr'}">${t(l.n)}</span>
+                   </div>`).join('')}
+                 </div>`;
+      }
+      else if (s.type === 'frame') {
+        html += `<h2 class="anim-up" style="animation-delay:0.08s">${t(s.title)}</h2>
+                 <p class="lead anim-up" style="animation-delay:0.14s">${t(s.lead)}</p>
+                 <div class="frame-strip anim-up" style="animation-delay:0.2s">
+                   ${s.fields.map(f => `<div class="f-box" style="width:${f.w}; background:${f.c};">
+                     <strong class="mono">${f.n}</strong>
+                     <small class="mono" style="font-size:0.75rem; opacity:0.9;">${f.b}</small>
+                   </div>`).join('')}
+                 </div>
+                 <div class="g-2 anim-up" style="animation-delay:0.28s">
+                   ${s.cards.map(c => `<div class="card"><h3>${t(c.t)}</h3><p>${t(c.d)}</p></div>`).join('')}
+                 </div>`;
+      }
+      else if (s.type === 'table') {
+        const headers = t(s.headers);
+        html += `<h2 class="anim-up" style="animation-delay:0.08s">${t(s.title)}</h2>
+                 <p class="lead anim-up" style="animation-delay:0.14s">${t(s.lead)}</p>
+                 <table class="clean-table anim-up" style="animation-delay:0.22s">
+                   <thead><tr>${headers.map(h => `<th>${h}</th>`).join('')}</tr></thead>
+                   <tbody>
+                     ${s.rows.map(r => {
+                       const rowCells = t(r);
+                       return `<tr>${rowCells.map((cell, ci) => `<td class="${ci===0?'mono':''}" style="${ci===0?'color:var(--cyan);font-weight:700;':''}">${cell}</td>`).join('')}</tr>`;
+                     }).join('')}
+                   </tbody>
+                 </table>`;
+      }
+      else {
+        const gridClass = s.type === 'grid4' ? 'g-4' : (s.type === 'grid2' ? 'g-2' : 'g-3');
+        html += `<h2 class="anim-up" style="animation-delay:0.08s">${t(s.title)}</h2>
+                 <p class="lead anim-up" style="animation-delay:0.14s">${t(s.lead)}</p>
+                 <div class="${gridClass}">
+                   ${s.items.map((it, i) => `<div class="card anim-up" style="animation-delay:${0.2 + i*0.06}s">
+                     <div style="font-size:1.7rem; margin-bottom:0.5rem;">${it.icon}</div>
+                     <h3>${t(it.t)}</h3>
+                     <p>${t(it.d)}</p>
+                   </div>`).join('')}
+                 </div>`;
+      }
+
+      html += `</div>`;
+      stage.innerHTML = html;
+
+      counter.textContent = `${idx + 1} / ${slides.length}`;
+      try { history.replaceState(null, '', '#slide=' + (idx + 1)); } catch (e) {}
+      chapterName.textContent = t(s.ch);
+      topProgress.style.width = `${((idx + 1) / slides.length) * 100}%`;
+      document.querySelectorAll('.drawer-item').forEach((el, i) => el.classList.toggle('active', i === idx));
+    }
+
+    function go(idx) { current = (idx + slides.length) % slides.length; renderSlide(current); }
+    function step(dir) { go(current + dir); }
+
+    document.addEventListener('keydown', (e) => {
+      if (lang === 'ar') {
+        if (e.key === 'ArrowLeft' || e.key === ' ') step(1);
+        if (e.key === 'ArrowRight') step(-1);
+      } else {
+        if (e.key === 'ArrowRight' || e.key === ' ') step(1);
+        if (e.key === 'ArrowLeft') step(-1);
+      }
+      if (e.key === 'Escape' && drawer.classList.contains('open')) toggleDrawer();
+    });
+
+    buildDrawer();
+
+    // === V8: Standalone Fullscreen, Rotate Dismiss, Swipe & Hash Routing ===
+    function toggleFullscreen() {
+      const docEl = document.documentElement;
+      if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+        if (docEl.requestFullscreen) {
+          docEl.requestFullscreen().then(() => {
+            if (screen.orientation && screen.orientation.lock) {
+              screen.orientation.lock('landscape').catch(() => {});
+            }
+          }).catch(() => {});
+        } else if (docEl.webkitRequestFullscreen) {
+          docEl.webkitRequestFullscreen();
+        }
+      } else {
+        if (document.exitFullscreen) document.exitFullscreen();
+        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+      }
+    }
+
+    function dismissRotateOverlay() {
+      const ov = document.getElementById('rotateOverlay');
+      if (ov) ov.style.display = 'none';
+      try { sessionStorage.setItem('can_rotate_dismissed', '1'); } catch (e) {}
+    }
+
+    function tryLockLandscape() {
+      toggleFullscreen();
+      dismissRotateOverlay();
+    }
+
+    document.addEventListener('fullscreenchange', () => {
+      const fsBtn = document.getElementById('fsBtn');
+      if (!fsBtn) return;
+      const isFs = !!document.fullscreenElement;
+      fsBtn.textContent = isFs
+        ? (lang === 'ar' ? '✕ خروج من التكبير' : '✕ Exit Fullscreen')
+        : (lang === 'ar' ? '⛶ ملء الشاشة (F11)' : '⛶ Fullscreen (F11)');
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if ((e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey) {
+        toggleFullscreen();
+      }
+    });
+
+    // Touch Swipe Navigation
+    let touchStartX = 0, touchStartY = 0;
+    stage.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+      touchStartY = e.changedTouches[0].screenY;
+    }, { passive: true });
+    stage.addEventListener('touchend', (e) => {
+      const dx = e.changedTouches[0].screenX - touchStartX;
+      const dy = e.changedTouches[0].screenY - touchStartY;
+      if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+        if (lang === 'ar') step(dx > 0 ? 1 : -1);
+        else step(dx < 0 ? 1 : -1);
+      }
+    }, { passive: true });
+
+    // URL Hash Direct Linking (#slide=12)
+    function loadSlideFromHash() {
+      const m = window.location.hash.match(/slide=(\d+)/);
+      if (m) {
+        const n = parseInt(m[1], 10) - 1;
+        if (n >= 0 && n < slides.length) current = n;
+      }
+    }
+    window.addEventListener('hashchange', () => {
+      loadSlideFromHash();
+      renderSlide(current);
+    });
+
+    // Check if rotate overlay was previously dismissed in session
+    try {
+      if (sessionStorage.getItem('can_rotate_dismissed') === '1') {
+        const ov = document.getElementById('rotateOverlay');
+        if (ov) ov.style.display = 'none';
+      }
+    } catch (e) {}
+
+    loadSlideFromHash();
+    renderSlide(current);
+
+  </script>
+</body>
+</html>
